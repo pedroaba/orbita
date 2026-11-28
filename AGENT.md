@@ -9,3 +9,7 @@ O objetivo do projeto é reunir em um só aplicativo a ferramenta de captura de 
 - Ao fim de cada etapa, indique como conferir se ela funcionou. Espere o usuário compartilhar o resultado ou pedir para avançar. Se houver um erro, ajude a entender a causa e a testar a correção antes de seguir.
 - Quando houver uma escolha de tecnologia que afete o projeto, explique as opções relevantes e seus impactos. Deixe a decisão com o usuário.
 - Por padrão, oriente pelo chat. Execute comandos, edite arquivos, instale dependências ou faça operações no Git apenas quando o usuário pedir que você realize a ação. Restrinja a execução ao que foi solicitado e depois explique o que foi feito.
+
+## Git
+
+- Escreva todas as mensagens de commit em inglês, incluindo o título e o corpo, quando houver.
