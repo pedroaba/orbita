@@ -98,7 +98,7 @@ O Onix usa utilitários da escala padrão do Tailwind e valores declarados diret
 
 ## Iconografia e composição
 
-O Órbita guarda uma cópia dos [recursos visuais do Onix](../assets/onix/THIRD_PARTY_NOTICES.md), incluindo a coleção Fluent, os ícones do app e as referências visuais [clara](../assets/onix/concept_light.png) e [escura](../assets/onix/concept_dark.png).
+O Órbita usa os ícones importados do Onix como fonte exclusiva de iconografia. Consulte o [guia de iconografia do Órbita](iconografia.md), os [recursos visuais importados](../assets/onix/THIRD_PARTY_NOTICES.md) e as referências de composição [clara](../assets/onix/concept_light.png) e [escura](../assets/onix/concept_dark.png).
 
 - **Fluent 2** fornece os ícones de sistema usados pelo `Icon`, com variante `regular` e tamanho padrão `16px`. O inspetor pede `24px`. O catálogo local inclui também ícones coloridos de arquivos e produtos. `components.json` declara Lucide para o gerador do shadcn. Os primitivos atuais `Select`, `Checkbox` e `Dialog` importam chevrons, marca de seleção e ícone de fechar da coleção local.
 - A barra lateral combina fundo `brand` e ícone `onix-accent` na assinatura do Onix. O ícone do aplicativo em `assets/onix-icon.svg` usa fundo `#515bc0`, glifo branco e tela de `512 × 512` com retângulo de raio `108` em unidades do SVG.

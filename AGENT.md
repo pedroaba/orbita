@@ -10,6 +10,10 @@ O objetivo do projeto é reunir em um só aplicativo a ferramenta de captura de 
 - Quando houver uma escolha de tecnologia que afete o projeto, explique as opções relevantes e seus impactos. Deixe a decisão com o usuário.
 - Por padrão, oriente pelo chat. Execute comandos, edite arquivos, instale dependências ou faça operações no Git apenas quando o usuário pedir que você realize a ação. Restrinja a execução ao que foi solicitado e depois explique o que foi feito.
 
+## Iconografia
+
+- Use exclusivamente os ícones importados em `assets/onix/`, conforme o [guia de iconografia do Órbita](docs/iconografia.md).
+
 ## Git
 
 - Escreva todas as mensagens de commit em inglês, incluindo o título e o corpo, quando houver.
