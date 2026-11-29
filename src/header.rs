@@ -2,7 +2,7 @@ use gpui::{Div, Stateful, div, prelude::*};
 
 use crate::{
     components::{IconName, icon},
-    state::{RouteEnum, RouteState, ThemeEnum, ThemeState, use_theme},
+    state::{RouteEnum, ThemeEnum, ThemeState, use_theme},
     theme::{BAR_HEIGHT, CONTROL_RADIUS, RgbExt, control_tokens, toolbar_tokens},
 };
 
@@ -30,15 +30,15 @@ fn toggle_theme_component() -> Stateful<Div> {
         .child(theme_icon)
 }
 
-fn route_label_component() -> Div {
+fn route_label_component(route: RouteEnum) -> Div {
     let theme = use_theme();
 
-    let route_text = match RouteState::current() {
+    let route_text = match route {
         RouteEnum::Home => "Início",
         RouteEnum::Settings => "Configurações",
     };
 
-    let route_icon = match RouteState::current() {
+    let route_icon = match route {
         RouteEnum::Home => icon(IconName::Home),
         RouteEnum::Settings => icon(IconName::Settings),
     };
@@ -51,7 +51,7 @@ fn route_label_component() -> Div {
         .child(route_text)
 }
 
-pub fn header_component() -> Div {
+pub fn header_component(route: RouteEnum) -> Div {
     let theme = use_theme();
 
     div()
@@ -62,7 +62,7 @@ pub fn header_component() -> Div {
         .px(toolbar_tokens::PADDING_LEFT)
         .border_b_1()
         .border_color(theme.border.rgb())
-        .child(route_label_component())
+        .child(route_label_component(route))
         .child(div().flex_1())
         .child(toggle_theme_component())
 }

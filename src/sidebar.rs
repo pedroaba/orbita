@@ -1,4 +1,6 @@
-use gpui::{div, prelude::*};
+use std::rc::Rc;
+
+use gpui::{App, Window, div, prelude::*};
 
 use crate::{
     components::{IconName, divider, nav_item},
@@ -6,7 +8,12 @@ use crate::{
     theme::{BAR_HEIGHT, BODY_SIZE, RgbExt, SIDEBAR_WIDTH, spacing, typography_tokens},
 };
 
-pub fn sidebar_component() -> impl IntoElement {
+pub fn sidebar_component(
+    current_route: RouteEnum,
+    on_navigate: impl Fn(&RouteEnum, &mut Window, &mut App) + 'static,
+) -> impl IntoElement {
+    let on_navigate = Rc::new(on_navigate);
+    let on_home = Rc::clone(&on_navigate);
     let theme = use_theme();
 
     let navigation = div()
@@ -15,11 +22,19 @@ pub fn sidebar_component() -> impl IntoElement {
         .pt(BAR_HEIGHT)
         .px(spacing::S3)
         .gap(spacing::S1_5)
-        .child(nav_item("Início", IconName::Home, RouteEnum::Home))
+        .child(nav_item(
+            "Início",
+            IconName::Home,
+            RouteEnum::Home,
+            current_route == RouteEnum::Home,
+            move |_, window, cx| on_home(&RouteEnum::Home, window, cx),
+        ))
         .child(nav_item(
             "Configurações",
             IconName::Settings,
             RouteEnum::Settings,
+            current_route == RouteEnum::Settings,
+            move |_, window, cx| on_navigate(&RouteEnum::Settings, window, cx),
         ));
 
     let footer = div()

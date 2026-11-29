@@ -3,7 +3,7 @@ use gpui::{
     px, size,
 };
 
-use crate::state::use_theme;
+use crate::state::{RouteEnum, use_theme};
 use crate::theme::RgbExt;
 
 mod assets;
@@ -13,17 +13,36 @@ mod sidebar;
 mod state;
 mod theme;
 
-struct Orbita;
+#[derive(Default)]
+struct Orbita {
+    route: RouteEnum,
+}
+
+impl Orbita {
+    fn set_route(&mut self, route: RouteEnum) -> bool {
+        if self.route == route {
+            return false;
+        }
+
+        self.route = route;
+        true
+    }
+}
 
 impl Render for Orbita {
-    fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let theme = use_theme();
+        let on_navigate = cx.listener(|orbita, &route, _window, cx| {
+            if orbita.set_route(route) {
+                cx.notify();
+            }
+        });
 
         let main = div()
             .flex_1()
             .flex()
             .flex_col()
-            .child(header::header_component())
+            .child(header::header_component(self.route))
             .child(div().flex_1());
 
         div()
@@ -32,7 +51,7 @@ impl Render for Orbita {
             .bg(theme.background.rgb())
             .text_color(theme.foreground.rgb())
             .text_size(theme::BODY_SIZE)
-            .child(sidebar::sidebar_component())
+            .child(sidebar::sidebar_component(self.route, on_navigate))
             .child(main)
     }
 }
@@ -82,7 +101,7 @@ fn main() {
                 #[cfg(target_os = "macos")]
                 hide_zoom_button(window);
 
-                cx.new(|_| Orbita)
+                cx.new(|_| Orbita::default())
             })
             .expect("Não foi possível abrir a janela do Órbita");
 

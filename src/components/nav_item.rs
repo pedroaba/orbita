@@ -1,8 +1,8 @@
-use gpui::{IntoElement, div, prelude::*};
+use gpui::{App, ClickEvent, IntoElement, Window, div, prelude::*};
 
 use crate::{
     components::{IconName, icon},
-    state::{RouteEnum, RouteState, use_theme},
+    state::{RouteEnum, use_theme},
     theme::{CONTROL_RADIUS, RgbExt, control_tokens, spacing, typography_tokens},
 };
 
@@ -10,10 +10,11 @@ pub(crate) fn nav_item(
     label: &'static str,
     icon_path: IconName,
     route: RouteEnum,
+    active: bool,
+    on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
 ) -> impl IntoElement {
     let theme = use_theme();
 
-    let active = RouteState::current() == route;
     let id = match route {
         RouteEnum::Home => "nav-home",
         RouteEnum::Settings => "nav-settings",
@@ -36,10 +37,7 @@ pub(crate) fn nav_item(
         .gap(spacing::S2)
         .px(spacing::S2)
         .rounded(CONTROL_RADIUS)
-        .on_click(move |_event, window, _cx| {
-            RouteState::navigate(route);
-            window.refresh();
-        })
+        .on_click(on_click)
         .text_color(color.rgb())
         .when(active, |item| {
             let active_label = div()
