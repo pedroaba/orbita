@@ -2,18 +2,21 @@ use gpui::{div, prelude::*};
 
 use crate::{
     components::{IconName, divider, nav_item},
-    theme::{BAR_HEIGHT, BODY_SIZE, RgbExt, SIDEBAR_WIDTH, Theme, spacing, typography_tokens},
+    state::use_theme,
+    theme::{BAR_HEIGHT, BODY_SIZE, RgbExt, SIDEBAR_WIDTH, spacing, typography_tokens},
 };
 
-pub fn sidebar_component(theme: &Theme) -> impl IntoElement {
+pub fn sidebar_component() -> impl IntoElement {
+    let theme = use_theme();
+
     let navigation = div()
         .flex()
         .flex_col()
         .pt(BAR_HEIGHT)
         .px(spacing::S3)
         .gap(spacing::S1_5)
-        .child(nav_item(theme, "Início", IconName::Home, true))
-        .child(nav_item(theme, "Configurações", IconName::Settings, false));
+        .child(nav_item("Início", IconName::Home, true))
+        .child(nav_item("Configurações", IconName::Settings, false));
 
     let footer = div()
         .pt(spacing::S2)
@@ -43,6 +46,6 @@ pub fn sidebar_component(theme: &Theme) -> impl IntoElement {
         .pb(spacing::S4)
         .child(navigation)
         .child(div().flex_1())
-        .child(divider(theme))
+        .child(divider())
         .child(footer)
 }

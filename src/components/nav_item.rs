@@ -2,15 +2,13 @@ use gpui::{IntoElement, div, prelude::*};
 
 use crate::{
     components::{IconName, icon},
-    theme::{CONTROL_RADIUS, RgbExt, Theme, control_tokens, spacing, typography_tokens},
+    state::use_theme,
+    theme::{CONTROL_RADIUS, RgbExt, control_tokens, spacing, typography_tokens},
 };
 
-pub(crate) fn nav_item(
-    theme: &Theme,
-    label: &'static str,
-    icon_path: IconName,
-    active: bool,
-) -> impl IntoElement {
+pub(crate) fn nav_item(label: &'static str, icon_path: IconName, active: bool) -> impl IntoElement {
+    let theme = use_theme();
+
     let color = if active {
         theme.foreground
     } else {

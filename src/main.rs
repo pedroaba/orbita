@@ -3,6 +3,7 @@ use gpui::{
     px, size,
 };
 
+use crate::state::use_theme;
 use crate::theme::RgbExt;
 
 mod assets;
@@ -10,11 +11,13 @@ mod components;
 mod sidebar;
 mod theme;
 
+mod state;
+
 struct Orbita;
 
 impl Render for Orbita {
     fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
-        let theme = theme::DARK;
+        let theme = use_theme();
 
         let header = div()
             .h(theme::BAR_HEIGHT)
@@ -39,7 +42,7 @@ impl Render for Orbita {
             .bg(theme.background.rgb())
             .text_color(theme.foreground.rgb())
             .text_size(theme::BODY_SIZE)
-            .child(sidebar::sidebar_component(&theme))
+            .child(sidebar::sidebar_component())
             .child(main)
     }
 }
