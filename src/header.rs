@@ -23,9 +23,9 @@ fn toggle_theme_component() -> Stateful<Div> {
         .justify_center()
         .rounded(CONTROL_RADIUS)
         .hover(|style| style.bg(theme.hover.rgb()))
-        .on_click(|_event, window, _cx| {
+        .on_click(|_event, _window, cx| {
             ThemeState::toggle();
-            window.refresh();
+            cx.refresh_windows();
         })
         .child(theme_icon)
 }

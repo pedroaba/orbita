@@ -1,11 +1,12 @@
 use gpui::{
-    App, Application, Bounds, Context, Window, WindowBounds, WindowOptions, div, point, prelude::*,
-    px, size,
+    App, Application, Bounds, Context, KeyBinding, Menu, MenuItem, Window, WindowBounds,
+    WindowOptions, actions, div, point, prelude::*, px, size,
 };
 
 use crate::state::{RouteEnum, use_theme};
 use crate::theme::RgbExt;
 
+mod about;
 mod assets;
 mod components;
 mod header;
@@ -80,10 +81,33 @@ fn hide_zoom_button(window: &Window) {
     }
 }
 
+actions!(orbita, [Quit, Hide, About]);
+
 fn main() {
     Application::new()
         .with_assets(assets::AppAssets)
         .run(|cx: &mut App| {
+            cx.on_action(|_: &Quit, cx| cx.quit());
+            cx.on_action(|_: &Hide, cx| cx.hide());
+
+            cx.on_action(|_: &About, cx| about::open(cx));
+
+            cx.bind_keys([
+                KeyBinding::new("cmd-q", Quit, None),
+                KeyBinding::new("cmd-h", Hide, None),
+            ]);
+
+            cx.set_menus(vec![Menu {
+                name: "Órbita".into(),
+                items: vec![
+                    MenuItem::action("Ocultar Órbita", Hide),
+                    MenuItem::separator(),
+                    #[cfg(target_os = "macos")]
+                    MenuItem::action("Sobre o Órbita", About),
+                    MenuItem::action("Sair do Órbita", Quit),
+                ],
+            }]);
+
             let bounds = Bounds::centered(None, size(px(1080.0), px(540.0)), cx);
 
             let options = WindowOptions {
@@ -104,16 +128,6 @@ fn main() {
                 cx.new(|_| Orbita::default())
             })
             .expect("Não foi possível abrir a janela do Órbita");
-
-            // register events
-            // #[warn(unused_must_use)]
-            cx.on_window_closed(|cx| {
-                if cx.windows().is_empty() {
-                    cx.quit();
-                }
-            })
-            .detach();
-
             cx.activate(true);
         });
 }

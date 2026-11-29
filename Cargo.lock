@@ -3640,6 +3640,7 @@ name = "orbita"
 version = "0.1.0"
 dependencies = [
  "gpui",
+ "objc2",
  "objc2-app-kit",
  "raw-window-handle",
  "rust-embed",
