@@ -3,7 +3,7 @@ use gpui::{Div, Stateful, div, prelude::*};
 use crate::{
     components::{IconName, icon},
     state::{RouteEnum, RouteState, ThemeEnum, ThemeState, use_theme},
-    theme::{BAR_HEIGHT, CONTROL_RADIUS, RgbExt, control_tokens, spacing, toolbar_tokens},
+    theme::{BAR_HEIGHT, CONTROL_RADIUS, RgbExt, control_tokens, toolbar_tokens},
 };
 
 fn toggle_theme_component() -> Stateful<Div> {
