@@ -10,6 +10,7 @@ mod about;
 mod assets;
 mod components;
 mod header;
+mod screens;
 mod sidebar;
 mod state;
 mod theme;
@@ -44,7 +45,7 @@ impl Render for Orbita {
             .flex()
             .flex_col()
             .child(header::header_component(self.route))
-            .child(div().flex_1());
+            .child(screens::home_screen());
 
         div()
             .size_full()

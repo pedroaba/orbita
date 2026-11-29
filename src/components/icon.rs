@@ -8,6 +8,9 @@ pub(crate) enum IconName {
     Settings,
     Sun,
     Moon,
+    Screenshot,
+    Clipboard,
+    Cloud,
 }
 
 impl IconName {
@@ -17,6 +20,9 @@ impl IconName {
             Self::Settings => "settings.svg",
             Self::Moon => "weather_moon.svg",
             Self::Sun => "weather_sunny.svg",
+            Self::Screenshot => "screenshot.svg",
+            Self::Clipboard => "clipboard.svg",
+            Self::Cloud => "cloud.svg",
         }
     }
 }
