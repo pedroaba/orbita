@@ -3642,6 +3642,7 @@ dependencies = [
  "gpui",
  "objc2-app-kit",
  "raw-window-handle",
+ "rust-embed",
 ]
 
 [[package]]

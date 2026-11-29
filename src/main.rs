@@ -5,6 +5,7 @@ use gpui::{
 
 use crate::theme::RgbExt;
 
+mod assets;
 mod components;
 mod sidebar;
 mod theme;
@@ -59,7 +60,7 @@ fn hide_zoom_button(window: &Window) {
     // O handle do GPUI aponta para uma NSView válida durante esta chamada.
     let view = unsafe { appkit.ns_view.cast::<NSView>().as_ref() };
     if let Some(native_window) = view.window() {
-        native_window.setHasShadow(false);
+        native_window.setHasShadow(true);
 
         if let Some(button) = native_window.standardWindowButton(NSWindowButton::ZoomButton) {
             button.setHidden(true);
@@ -69,7 +70,7 @@ fn hide_zoom_button(window: &Window) {
 
 fn main() {
     Application::new()
-        .with_assets(sidebar::SidebarAssets)
+        .with_assets(assets::AppAssets)
         .run(|cx: &mut App| {
             let bounds = Bounds::centered(None, size(px(1080.0), px(540.0)), cx);
 
