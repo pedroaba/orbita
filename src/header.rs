@@ -1,7 +1,7 @@
 use gpui::{Div, Stateful, div, prelude::*};
 
 use crate::{
-    components::{IconName, icon},
+    components::{IconName, TextRole, icon, text},
     state::{RouteEnum, ThemeEnum, ThemeState, use_theme},
     theme::{BAR_HEIGHT, CONTROL_RADIUS, RgbExt, control_tokens, toolbar_tokens},
 };
@@ -48,7 +48,7 @@ fn route_label_component(route: RouteEnum) -> Div {
         .items_center()
         .gap_1()
         .child(route_icon.text_color(theme.foreground.rgb()))
-        .child(route_text)
+        .child(text(TextRole::Label, route_text))
 }
 
 pub fn header_component(route: RouteEnum) -> Div {

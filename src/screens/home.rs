@@ -1,9 +1,9 @@
 use gpui::{Div, ParentElement, Styled, div, px};
 
 use crate::{
-    components::IconName,
+    components::{IconName, TextRole, text},
     state::use_theme,
-    theme::{RgbExt, spacing, typography_tokens},
+    theme::{RgbExt, spacing},
 };
 
 struct ApplicationCardComponentProps {
@@ -20,32 +20,16 @@ fn application_card_component(app: ApplicationCardComponentProps) -> Div {
         .h(px(188.0))
         .border_1()
         .border_color(theme.border.rgb())
+        .flex()
+        .flex_col()
+        .px(spacing::S5)
+        .pt(px(70.0))
+        .gap_y(px(7.0))
+        .child(text(TextRole::CardTitle, app.app_name))
+        .child(text(TextRole::Body, app.app_description))
 }
 
 pub(crate) fn home_screen() -> Div {
-    let theme = use_theme();
-
-    let home_title = div()
-        .font_weight(typography_tokens::SEMIBOLD)
-        .text_size(px(32.0))
-        .line_height(px(40.0))
-        .text_color(theme.foreground.rgb())
-        .child("Início");
-
-    let home_subtitle = div()
-        .font_weight(typography_tokens::NORMAL)
-        .text_size(typography_tokens::BASE_SIZE)
-        .line_height(px(22.0))
-        .text_color(theme.muted_foreground.rgb())
-        .child("Abra seus aplicativos em janelas independentes.");
-
-    let application_title_label = div()
-        .font_weight(typography_tokens::SEMIBOLD)
-        .text_size(px(20.0))
-        .line_height(px(26.0))
-        .text_color(theme.foreground.rgb())
-        .child("Aplicações");
-
     div()
         .flex()
         .flex_col()
@@ -58,15 +42,18 @@ pub(crate) fn home_screen() -> Div {
                 .flex()
                 .flex_col()
                 .gap_y(spacing::S2_5)
-                .child(home_title)
-                .child(home_subtitle),
+                .child(text(TextRole::PageTitle, "Início"))
+                .child(text(
+                    TextRole::PageSubtitle,
+                    "Abra seus aplicativos em janelas independentes.",
+                )),
         )
         .child(
             div()
                 .flex()
                 .flex_col()
                 .gap_y(spacing::S4)
-                .child(application_title_label)
+                .child(text(TextRole::SectionTitle, "Aplicações"))
                 .child(
                     div()
                         .flex()

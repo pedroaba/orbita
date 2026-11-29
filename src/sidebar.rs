@@ -3,9 +3,9 @@ use std::rc::Rc;
 use gpui::{App, Window, div, prelude::*};
 
 use crate::{
-    components::{IconName, divider, nav_item},
+    components::{IconName, TextRole, divider, nav_item, text},
     state::{RouteEnum, use_theme},
-    theme::{BAR_HEIGHT, BODY_SIZE, RgbExt, SIDEBAR_WIDTH, spacing, typography_tokens},
+    theme::{BAR_HEIGHT, BODY_SIZE, RgbExt, SIDEBAR_WIDTH, spacing},
 };
 
 pub fn sidebar_component(
@@ -41,16 +41,14 @@ pub fn sidebar_component(
         .pt(spacing::S2)
         .px(spacing::S3)
         .border_color(theme.border.rgb())
-        .text_size(typography_tokens::METADATA_SIZE)
-        .text_color(theme.muted_foreground.rgb())
         .child(
             div()
                 .flex()
                 .justify_between()
-                .child("Versão")
-                .child(env!("CARGO_PKG_VERSION")),
+                .child(text(TextRole::SmallLabel, "Versão"))
+                .child(text(TextRole::Monospace, env!("CARGO_PKG_VERSION"))),
         )
-        .child(div().mt(spacing::S1).child("Licença MIT"));
+        .child(text(TextRole::Metadata, "Licença MIT").mt(spacing::S1));
 
     div()
         .w(SIDEBAR_WIDTH)

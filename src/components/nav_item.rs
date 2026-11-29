@@ -1,9 +1,9 @@
 use gpui::{App, ClickEvent, IntoElement, Window, div, prelude::*};
 
 use crate::{
-    components::{IconName, icon},
+    components::{IconName, TextRole, icon, text},
     state::{RouteEnum, use_theme},
-    theme::{CONTROL_RADIUS, RgbExt, control_tokens, spacing, typography_tokens},
+    theme::{CONTROL_RADIUS, RgbExt, control_tokens, spacing},
 };
 
 pub(crate) fn nav_item(
@@ -27,6 +27,11 @@ pub(crate) fn nav_item(
     };
 
     let icon = icon(icon_path).text_color(color.rgb());
+    let label_role = if active {
+        TextRole::Label
+    } else {
+        TextRole::MutedLabel
+    };
 
     div()
         .id(id)
@@ -38,7 +43,6 @@ pub(crate) fn nav_item(
         .px(spacing::S2)
         .rounded(CONTROL_RADIUS)
         .on_click(on_click)
-        .text_color(color.rgb())
         .when(active, |item| {
             let active_label = div()
                 .absolute()
@@ -49,10 +53,8 @@ pub(crate) fn nav_item(
                 .rounded(spacing::S0_5)
                 .bg(theme.accent.rgb());
 
-            item.bg(theme.hover.rgb())
-                .font_weight(typography_tokens::SEMIBOLD)
-                .child(active_label)
+            item.bg(theme.hover.rgb()).child(active_label)
         })
         .child(icon)
-        .child(label)
+        .child(text(label_role, label))
 }

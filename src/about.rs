@@ -1,5 +1,6 @@
 use gpui::{App, Bounds, Context, Window, WindowBounds, WindowOptions, div, prelude::*, px, size};
 
+use crate::components::{TextRole, text};
 use crate::state::use_theme;
 use crate::theme::{self, RgbExt};
 
@@ -82,7 +83,7 @@ impl Render for AboutView {
                     .bg(theme.card.rgb())
                     .hover(|style| style.bg(theme.hover.rgb()))
                     .on_click(|_, window, _| window.remove_window())
-                    .child("Fechar"),
+                    .child(text(TextRole::SmallLabel, "Fechar")),
             )
     }
 }
