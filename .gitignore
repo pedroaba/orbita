@@ -1,1 +1,8 @@
-/target
+# Rust build output and local diagnostics
+/target/
+/rustc-ice-*.txt
+*.rs.bk
+
+# macOS filesystem metadata
+.DS_Store
+._*
