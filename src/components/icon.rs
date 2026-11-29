@@ -6,6 +6,8 @@ use crate::theme::icon_tokens;
 pub(crate) enum IconName {
     Home,
     Settings,
+    Sun,
+    Moon,
 }
 
 impl IconName {
@@ -13,6 +15,8 @@ impl IconName {
         match self {
             Self::Home => "home.svg",
             Self::Settings => "settings.svg",
+            Self::Moon => "weather_moon.svg",
+            Self::Sun => "weather_sunny.svg",
         }
     }
 }

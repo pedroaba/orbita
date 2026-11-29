@@ -8,10 +8,10 @@ use crate::theme::RgbExt;
 
 mod assets;
 mod components;
+mod header;
 mod sidebar;
-mod theme;
-
 mod state;
+mod theme;
 
 struct Orbita;
 
@@ -19,21 +19,11 @@ impl Render for Orbita {
     fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
         let theme = use_theme();
 
-        let header = div()
-            .h(theme::BAR_HEIGHT)
-            .flex_none()
-            .flex()
-            .items_center()
-            .pl(theme::toolbar_tokens::PADDING_LEFT)
-            .border_b_1()
-            .border_color(theme.border.rgb())
-            .child("Início");
-
         let main = div()
             .flex_1()
             .flex()
             .flex_col()
-            .child(header)
+            .child(header::header_component())
             .child(div().flex_1());
 
         div()
