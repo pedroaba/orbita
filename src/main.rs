@@ -1,9 +1,9 @@
 use gpui::{
-    App, Application, Bounds, Context, KeyBinding, Menu, MenuItem, Window, WindowBounds,
-    WindowOptions, actions, div, point, prelude::*, px, size,
+    App, Application, Bounds, Context, KeyBinding, Menu, MenuItem, ObjectFit, StyledImage, Window,
+    WindowBounds, WindowOptions, actions, div, img, point, prelude::*, px, size,
 };
 
-use crate::state::{RouteEnum, use_theme};
+use crate::state::{RouteEnum, ThemeEnum, ThemeState, use_theme};
 use crate::theme::RgbExt;
 
 mod about;
@@ -40,12 +40,35 @@ impl Render for Orbita {
             }
         });
 
-        let main = div()
+        let background = match ThemeState::current() {
+            ThemeEnum::Light => "background/light.svg",
+            ThemeEnum::Dark => "background/dark.svg",
+        };
+        let content = div()
+            .relative()
             .flex_1()
             .flex()
             .flex_col()
+            .overflow_hidden()
+            .child(
+                img(background)
+                    .absolute()
+                    .inset_0()
+                    .size_full()
+                    .object_fit(ObjectFit::Fill),
+            )
+            .child(match self.route {
+                RouteEnum::Home => screens::home_screen(),
+                RouteEnum::Settings => screens::settings_screen(),
+            });
+
+        let main = div()
+            .flex_1()
+            .min_w_0()
+            .flex()
+            .flex_col()
             .child(header::header_component(self.route))
-            .child(screens::home_screen());
+            .child(content);
 
         div()
             .size_full()

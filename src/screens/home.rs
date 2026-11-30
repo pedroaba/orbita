@@ -27,7 +27,8 @@ fn application_card_component(app: ApplicationCardComponentProps) -> Div {
         .child(icon(app.icon_name).text_color(theme.accent.rgb()));
 
     div()
-        .w(px(254.0))
+        .flex_1()
+        .min_w_0()
         .h(px(188.0))
         .border_1()
         .border_color(theme.border.rgb())

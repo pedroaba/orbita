@@ -1,3 +1,5 @@
 mod home;
+mod settings;
 
 pub(crate) use home::home_screen;
+pub(crate) use settings::settings_screen;
