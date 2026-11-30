@@ -3,7 +3,7 @@ use std::rc::Rc;
 use gpui::{App, Window, div, prelude::*};
 
 use crate::{
-    components::{IconName, TextRole, divider, nav_item, text},
+    components::{IconName, TextRole, column, divider, nav_item, row, text},
     state::{RouteEnum, use_theme},
     theme::{BAR_HEIGHT, BODY_SIZE, RgbExt, SIDEBAR_WIDTH, spacing},
 };
@@ -16,9 +16,7 @@ pub fn sidebar_component(
     let on_home = Rc::clone(&on_navigate);
     let theme = use_theme();
 
-    let navigation = div()
-        .flex()
-        .flex_col()
+    let navigation = column()
         .pt(BAR_HEIGHT)
         .px(spacing::S3)
         .gap(spacing::S1_5)
@@ -42,19 +40,16 @@ pub fn sidebar_component(
         .px(spacing::S3)
         .border_color(theme.border.rgb())
         .child(
-            div()
-                .flex()
+            row()
                 .justify_between()
                 .child(text(TextRole::SmallLabel, "Versão"))
                 .child(text(TextRole::Monospace, env!("CARGO_PKG_VERSION"))),
         )
         .child(text(TextRole::Metadata, "Licença MIT").mt(spacing::S1));
 
-    div()
+    column()
         .w(SIDEBAR_WIDTH)
         .flex_none()
-        .flex()
-        .flex_col()
         .bg(theme.sidebar.rgb())
         .border_r_1()
         .border_color(theme.border.rgb())

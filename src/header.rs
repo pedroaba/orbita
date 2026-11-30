@@ -1,7 +1,7 @@
 use gpui::{Div, Stateful, div, prelude::*};
 
 use crate::{
-    components::{IconName, TextRole, icon, text},
+    components::{IconName, TextRole, icon, row, text},
     state::{RouteEnum, ThemeEnum, ThemeState, use_theme},
     theme::{BAR_HEIGHT, CONTROL_RADIUS, RgbExt, control_tokens, toolbar_tokens},
 };
@@ -15,10 +15,9 @@ fn toggle_theme_component() -> Stateful<Div> {
     };
     let theme_icon = icon(theme_icon_name).text_color(theme.foreground.rgb());
 
-    div()
+    row()
         .id("toggle-theme")
         .size(control_tokens::BUTTON_XS)
-        .flex()
         .items_center()
         .justify_center()
         .rounded(CONTROL_RADIUS)
@@ -43,8 +42,7 @@ fn route_label_component(route: RouteEnum) -> Div {
         RouteEnum::Settings => icon(IconName::Settings),
     };
 
-    div()
-        .flex()
+    row()
         .items_center()
         .gap_1()
         .child(route_icon.text_color(theme.foreground.rgb()))
@@ -54,10 +52,9 @@ fn route_label_component(route: RouteEnum) -> Div {
 pub fn header_component(route: RouteEnum) -> Div {
     let theme = use_theme();
 
-    div()
+    row()
         .h(BAR_HEIGHT)
         .flex_none()
-        .flex()
         .items_center()
         .px(toolbar_tokens::PADDING_LEFT)
         .border_b_1()

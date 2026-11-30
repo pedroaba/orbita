@@ -1,7 +1,7 @@
 use gpui::{App, ClickEvent, IntoElement, Window, div, prelude::*};
 
 use crate::{
-    components::{IconName, TextRole, icon, text},
+    components::{IconName, TextRole, icon, row, text},
     state::{RouteEnum, use_theme},
     theme::{CONTROL_RADIUS, RgbExt, control_tokens, spacing},
 };
@@ -33,11 +33,10 @@ pub(crate) fn nav_item(
         TextRole::MutedLabel
     };
 
-    div()
+    row()
         .id(id)
         .relative()
         .h(control_tokens::BUTTON_DEFAULT)
-        .flex()
         .items_center()
         .gap(spacing::S2)
         .px(spacing::S2)

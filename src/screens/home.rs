@@ -1,7 +1,7 @@
-use gpui::{Div, ParentElement, Styled, div, px};
+use gpui::{Div, ParentElement, Styled, px};
 
 use crate::{
-    components::{IconName, TextRole, icon, text},
+    components::{IconName, TextRole, column, grid, icon, text},
     state::use_theme,
     theme::{RgbExt, spacing},
 };
@@ -15,26 +15,19 @@ struct ApplicationCardComponentProps {
 fn application_card_component(app: ApplicationCardComponentProps) -> Div {
     let theme = use_theme();
 
-    let icon_box = div()
-        .flex()
-        .flex_col()
-        .w(px(38.0))
-        .h(px(38.0))
+    let icon_box = column()
+        .size(px(38.0))
         .justify_center()
         .items_center()
         .bg(theme.icon_box.rgb())
         .rounded(spacing::S2)
         .child(icon(app.icon_name).text_color(theme.accent.rgb()));
 
-    div()
-        .flex_1()
-        .min_w_0()
+    column()
         .h(px(188.0))
         .border_1()
         .border_color(theme.border.rgb())
-        .flex()
         .bg(theme.card.rgb())
-        .flex_col()
         .px(spacing::S5)
         .pt(spacing::S5)
         .gap_y(px(7.0))
@@ -45,17 +38,13 @@ fn application_card_component(app: ApplicationCardComponentProps) -> Div {
 }
 
 pub(crate) fn home_screen() -> Div {
-    div()
-        .flex()
-        .flex_col()
+    column()
         .px(spacing::S10)
         .pt(spacing::S9)
         .flex_1()
         .gap_y(spacing::S8)
         .child(
-            div()
-                .flex()
-                .flex_col()
+            column()
                 .gap_y(spacing::S2_5)
                 .child(text(TextRole::PageTitle, "Início"))
                 .child(text(
@@ -64,15 +53,12 @@ pub(crate) fn home_screen() -> Div {
                 )),
         )
         .child(
-            div()
-                .flex()
-                .flex_col()
+            column()
                 .gap_y(spacing::S4)
                 .child(text(TextRole::SectionTitle, "Aplicações"))
                 .child(
-                    div()
-                        .flex()
-                        .gap_x(spacing::S4)
+                    grid(3)
+                        .gap(spacing::S4)
                         .child(application_card_component(ApplicationCardComponentProps {
                             icon_name: IconName::Screenshot,
                             app_name: "RSX",

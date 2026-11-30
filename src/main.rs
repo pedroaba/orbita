@@ -1,8 +1,9 @@
 use gpui::{
     App, Application, Bounds, Context, KeyBinding, Menu, MenuItem, ObjectFit, StyledImage, Window,
-    WindowBounds, WindowOptions, actions, div, img, point, prelude::*, px, size,
+    WindowBounds, WindowOptions, actions, img, point, prelude::*, px, size,
 };
 
+use crate::components::{column, row};
 use crate::state::{RouteEnum, ThemeEnum, ThemeState, use_theme};
 use crate::theme::RgbExt;
 
@@ -44,11 +45,9 @@ impl Render for Orbita {
             ThemeEnum::Light => "background/light.svg",
             ThemeEnum::Dark => "background/dark.svg",
         };
-        let content = div()
+        let content = column()
             .relative()
             .flex_1()
-            .flex()
-            .flex_col()
             .overflow_hidden()
             .child(
                 img(background)
@@ -62,17 +61,14 @@ impl Render for Orbita {
                 RouteEnum::Settings => screens::settings_screen(),
             });
 
-        let main = div()
+        let main = column()
             .flex_1()
             .min_w_0()
-            .flex()
-            .flex_col()
             .child(header::header_component(self.route))
             .child(content);
 
-        div()
+        row()
             .size_full()
-            .flex()
             .bg(theme.background.rgb())
             .text_color(theme.foreground.rgb())
             .text_size(theme::BODY_SIZE)

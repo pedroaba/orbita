@@ -1,6 +1,6 @@
 use gpui::{App, Bounds, Context, Window, WindowBounds, WindowOptions, div, prelude::*, px, size};
 
-use crate::components::{TextRole, text};
+use crate::components::{TextRole, column, row, text};
 use crate::state::use_theme;
 use crate::theme::{self, RgbExt};
 
@@ -38,10 +38,8 @@ impl Render for AboutView {
     fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
         let theme = use_theme();
 
-        div()
+        column()
             .size_full()
-            .flex()
-            .flex_col()
             .px(px(24.0))
             .pt(px(36.0))
             .pb(px(16.0))
@@ -49,10 +47,8 @@ impl Render for AboutView {
             .text_color(theme.foreground.rgb())
             .text_size(theme::BODY_SIZE)
             .child(
-                div()
+                column()
                     .flex_1()
-                    .flex()
-                    .flex_col()
                     .items_center()
                     .justify_center()
                     .gap_2()
@@ -73,9 +69,8 @@ impl Render for AboutView {
                     ),
             )
             .child(
-                div()
+                row()
                     .id("close-about")
-                    .flex()
                     .items_center()
                     .justify_center()
                     .h(theme::CONTROL_HEIGHT)
