@@ -1,7 +1,7 @@
 use gpui::{Div, ParentElement, Styled, div, px};
 
 use crate::{
-    components::{IconName, TextRole, text},
+    components::{IconName, TextRole, icon, text},
     state::use_theme,
     theme::{RgbExt, spacing},
 };
@@ -15,16 +15,30 @@ struct ApplicationCardComponentProps {
 fn application_card_component(app: ApplicationCardComponentProps) -> Div {
     let theme = use_theme();
 
+    let icon_box = div()
+        .flex()
+        .flex_col()
+        .w(px(38.0))
+        .h(px(38.0))
+        .justify_center()
+        .items_center()
+        .bg(theme.icon_box.rgb())
+        .rounded(spacing::S2)
+        .child(icon(app.icon_name).text_color(theme.accent.rgb()));
+
     div()
         .w(px(254.0))
         .h(px(188.0))
         .border_1()
         .border_color(theme.border.rgb())
         .flex()
+        .bg(theme.card.rgb())
         .flex_col()
         .px(spacing::S5)
-        .pt(px(70.0))
+        .pt(spacing::S5)
         .gap_y(px(7.0))
+        .rounded(spacing::S2)
+        .child(icon_box)
         .child(text(TextRole::CardTitle, app.app_name))
         .child(text(TextRole::Body, app.app_description))
 }

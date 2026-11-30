@@ -41,6 +41,7 @@ pub struct Theme {
     pub error: u32,
     pub overlay: Rgba,
     pub error_ring_opacity: f32,
+    pub icon_box: u32,
 }
 
 pub const LIGHT: Theme = Theme {
@@ -72,6 +73,7 @@ pub const LIGHT: Theme = Theme {
         a: 0.25,
     },
     error_ring_opacity: 0.20,
+    icon_box: 0xEAF0F7,
 };
 
 pub const DARK: Theme = Theme {
@@ -103,6 +105,7 @@ pub const DARK: Theme = Theme {
         a: 0.52,
     },
     error_ring_opacity: 0.40,
+    icon_box: 0x263445,
 };
 
 /// Escala de espaçamento do Tailwind: 1 unidade equivale a 4 px.
