@@ -11,6 +11,8 @@ pub(crate) enum IconName {
     Screenshot,
     Clipboard,
     Cloud,
+    Sync,
+    Info,
 }
 
 impl IconName {
@@ -23,6 +25,8 @@ impl IconName {
             Self::Screenshot => "screenshot.svg",
             Self::Clipboard => "clipboard.svg",
             Self::Cloud => "cloud.svg",
+            Self::Sync => "arrow_sync.svg",
+            Self::Info => "info.svg",
         }
     }
 }

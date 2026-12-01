@@ -1,9 +1,10 @@
 use gpui::{
-    App, Application, Bounds, Context, KeyBinding, Menu, MenuItem, ObjectFit, StyledImage, Window,
-    WindowBounds, WindowOptions, actions, img, point, prelude::*, px, size,
+    App, Application, Bounds, Context, FocusHandle, KeyBinding, Menu, MenuItem, ObjectFit,
+    StyledImage, Window, WindowBounds, WindowOptions, actions, img, point, prelude::*, px, size,
 };
 
 use crate::components::{column, row};
+use crate::screens::SettingsState;
 use crate::state::{RouteEnum, ThemeEnum, ThemeState, use_theme};
 use crate::theme::RgbExt;
 
@@ -11,34 +12,57 @@ mod about;
 mod assets;
 mod components;
 mod header;
+mod login_startup;
 mod screens;
 mod sidebar;
 mod state;
 mod theme;
 
-#[derive(Default)]
 struct Orbita {
     route: RouteEnum,
+    focus: FocusHandle,
+    settings: SettingsState,
 }
 
 impl Orbita {
+    fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+        let focus = cx.focus_handle();
+        window.focus(&focus);
+        Self {
+            route: RouteEnum::default(),
+            focus,
+            settings: SettingsState::new(cx),
+        }
+    }
+
     fn set_route(&mut self, route: RouteEnum) -> bool {
         if self.route == route {
             return false;
         }
 
         self.route = route;
+        if route == RouteEnum::Settings {
+            self.settings.refresh_login_startup();
+        }
         true
     }
 }
 
 impl Render for Orbita {
-    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let theme = use_theme();
         let on_navigate = cx.listener(|orbita, &route, _window, cx| {
             if orbita.set_route(route) {
                 cx.notify();
             }
+        });
+        let on_automatic_updates_change = cx.listener(|orbita, &enabled, _, cx| {
+            orbita.settings.automatic_updates_enabled = enabled;
+            cx.notify();
+        });
+        let on_login_startup_change = cx.listener(|orbita, &enabled, _, cx| {
+            orbita.settings.set_login_startup(enabled);
+            cx.notify();
         });
 
         let background = match ThemeState::current() {
@@ -58,7 +82,18 @@ impl Render for Orbita {
             )
             .child(match self.route {
                 RouteEnum::Home => screens::home_screen(),
-                RouteEnum::Settings => screens::settings_screen(),
+                RouteEnum::Settings => screens::settings_screen(
+                    &self.settings,
+                    window,
+                    cx.listener(|orbita, _, _, cx| {
+                        if !orbita.settings.update_check_attempted {
+                            orbita.settings.update_check_attempted = true;
+                            cx.notify();
+                        }
+                    }),
+                    move |enabled, window, cx| on_automatic_updates_change(&enabled, window, cx),
+                    move |enabled, window, cx| on_login_startup_change(&enabled, window, cx),
+                ),
             });
 
         let main = column()
@@ -68,6 +103,11 @@ impl Render for Orbita {
             .child(content);
 
         row()
+            .id("orbita")
+            .key_context("Orbita")
+            .track_focus(&self.focus)
+            .on_action(|_: &FocusNext, window, _| window.focus_next())
+            .on_action(|_: &FocusPrevious, window, _| window.focus_prev())
             .size_full()
             .bg(theme.background.rgb())
             .text_color(theme.foreground.rgb())
@@ -101,7 +141,7 @@ fn hide_zoom_button(window: &Window) {
     }
 }
 
-actions!(orbita, [Quit, Hide, About]);
+actions!(orbita, [Quit, Hide, About, FocusNext, FocusPrevious]);
 
 fn main() {
     Application::new()
@@ -115,6 +155,8 @@ fn main() {
             cx.bind_keys([
                 KeyBinding::new("cmd-q", Quit, None),
                 KeyBinding::new("cmd-h", Hide, None),
+                KeyBinding::new("tab", FocusNext, Some("Orbita")),
+                KeyBinding::new("shift-tab", FocusPrevious, Some("Orbita")),
             ]);
 
             cx.set_menus(vec![Menu {
@@ -145,7 +187,7 @@ fn main() {
                 #[cfg(target_os = "macos")]
                 hide_zoom_button(window);
 
-                cx.new(|_| Orbita::default())
+                cx.new(|cx| Orbita::new(window, cx))
             })
             .expect("Não foi possível abrir a janela do Órbita");
             cx.activate(true);

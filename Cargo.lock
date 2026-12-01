@@ -3642,8 +3642,10 @@ dependencies = [
  "gpui",
  "objc2",
  "objc2-app-kit",
+ "objc2-foundation",
  "raw-window-handle",
  "rust-embed",
+ "tempfile",
 ]
 
 [[package]]

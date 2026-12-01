@@ -1,4 +1,4 @@
-use gpui::{App, ClickEvent, IntoElement, Window, div, prelude::*};
+use gpui::{App, ClickEvent, IntoElement, Window, div, prelude::*, transparent_black};
 
 use crate::{
     components::{IconName, TextRole, icon, row, text},
@@ -35,12 +35,17 @@ pub(crate) fn nav_item(
 
     row()
         .id(id)
+        .tab_index(0)
         .relative()
         .h(control_tokens::BUTTON_DEFAULT)
         .items_center()
         .gap(spacing::S2)
-        .px(spacing::S2)
+        .px(spacing::S1_5)
         .rounded(CONTROL_RADIUS)
+        .border_2()
+        .border_color(transparent_black())
+        .hover(|style| style.bg(theme.hover.rgb()))
+        .focus(|style| style.border_color(theme.focus.rgb()))
         .on_click(on_click)
         .when(active, |item| {
             let active_label = div()

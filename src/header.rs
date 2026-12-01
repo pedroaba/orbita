@@ -1,4 +1,4 @@
-use gpui::{Div, Stateful, div, prelude::*};
+use gpui::{Div, Stateful, div, prelude::*, transparent_black};
 
 use crate::{
     components::{IconName, TextRole, icon, row, text},
@@ -17,11 +17,15 @@ fn toggle_theme_component() -> Stateful<Div> {
 
     row()
         .id("toggle-theme")
+        .tab_index(0)
         .size(control_tokens::BUTTON_XS)
         .items_center()
         .justify_center()
         .rounded(CONTROL_RADIUS)
+        .border_2()
+        .border_color(transparent_black())
         .hover(|style| style.bg(theme.hover.rgb()))
+        .focus(|style| style.border_color(theme.focus.rgb()))
         .on_click(|_event, _window, cx| {
             ThemeState::toggle();
             cx.refresh_windows();
