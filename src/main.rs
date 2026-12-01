@@ -56,6 +56,10 @@ impl Render for Orbita {
                 cx.notify();
             }
         });
+        let on_application_change = cx.listener(|orbita, &(index, enabled), _, cx| {
+            orbita.settings.set_application_enabled(index, enabled);
+            cx.notify();
+        });
         let on_automatic_updates_change = cx.listener(|orbita, &enabled, _, cx| {
             orbita.settings.automatic_updates_enabled = enabled;
             cx.notify();
@@ -85,12 +89,9 @@ impl Render for Orbita {
                 RouteEnum::Settings => screens::settings_screen(
                     &self.settings,
                     window,
-                    cx.listener(|orbita, _, _, cx| {
-                        if !orbita.settings.update_check_attempted {
-                            orbita.settings.update_check_attempted = true;
-                            cx.notify();
-                        }
-                    }),
+                    move |index, enabled, window, cx| {
+                        on_application_change(&(index, enabled), window, cx);
+                    },
                     move |enabled, window, cx| on_automatic_updates_change(&enabled, window, cx),
                     move |enabled, window, cx| on_login_startup_change(&enabled, window, cx),
                 ),

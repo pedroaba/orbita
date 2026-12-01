@@ -1,20 +1,31 @@
-use gpui::{App, ClickEvent, Div, Hsla, Window, prelude::*, px, transparent_black};
+use std::rc::Rc;
+
+use gpui::{App, Div, Window, prelude::*, px};
 
 use crate::{
     components::{IconName, SwitchState, TextRole, column, divider, icon, row, switch, text},
     login_startup::{self, LoginStatus},
     state::use_theme,
-    theme::{CARD_RADIUS, CONTROL_RADIUS, RgbExt, control_tokens, spacing},
+    theme::{CARD_RADIUS, RgbExt, control_tokens, spacing},
 };
 
-const APPLICATIONS: [(IconName, &str); 3] = [
-    (IconName::Screenshot, "Capturas"),
-    (IconName::Clipboard, "Área de transferência"),
-    (IconName::Cloud, "Drives"),
+const APPLICATIONS: [(&str, IconName, &str); 3] = [
+    ("captures-enabled", IconName::Screenshot, "Capturas"),
+    (
+        "clipboard-enabled",
+        IconName::Clipboard,
+        "Área de transferência",
+    ),
+    ("drives-enabled", IconName::Cloud, "Drives"),
 ];
 
+struct ApplicationState {
+    enabled: bool,
+    control: SwitchState,
+}
+
 pub(crate) struct SettingsState {
-    pub(crate) update_check_attempted: bool,
+    applications: [ApplicationState; APPLICATIONS.len()],
     pub(crate) automatic_updates_enabled: bool,
     automatic_updates_switch: SwitchState,
     login_startup_status: Option<LoginStatus>,
@@ -25,13 +36,20 @@ pub(crate) struct SettingsState {
 impl SettingsState {
     pub(crate) fn new(cx: &App) -> Self {
         Self {
-            update_check_attempted: false,
+            applications: APPLICATIONS.map(|_| ApplicationState {
+                enabled: true,
+                control: SwitchState::new(cx),
+            }),
             automatic_updates_enabled: true,
             automatic_updates_switch: SwitchState::new(cx),
             login_startup_status: None,
             login_startup_error: false,
             login_startup_switch: SwitchState::new(cx),
         }
+    }
+
+    pub(crate) fn set_application_enabled(&mut self, index: usize, enabled: bool) {
+        self.applications[index].enabled = enabled;
     }
 
     pub(crate) fn refresh_login_startup(&mut self) {
@@ -65,48 +83,11 @@ impl SettingsState {
 pub(crate) fn settings_screen(
     settings: &SettingsState,
     window: &Window,
-    on_check_updates: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
+    on_application_change: impl Fn(usize, bool, &mut Window, &mut App) + 'static,
     on_automatic_updates_change: impl Fn(bool, &mut Window, &mut App) + 'static,
     on_login_startup_change: impl Fn(bool, &mut Window, &mut App) + 'static,
 ) -> Div {
     let theme = use_theme();
-
-    let check_updates = row()
-        .id("check-updates")
-        .tab_index(0)
-        .h(control_tokens::BUTTON_SM)
-        .w(px(184.0))
-        .flex_none()
-        .items_center()
-        .gap(spacing::S1)
-        .px(spacing::S2)
-        .rounded(CONTROL_RADIUS)
-        .border_2()
-        .border_color(transparent_black())
-        .bg(theme.foreground.rgb())
-        .hover(|style| style.bg(Hsla::from(theme.foreground.rgb()).opacity(0.88)))
-        .active(|style| style.bg(Hsla::from(theme.foreground.rgb()).opacity(0.78)))
-        .focus(|style| style.border_color(theme.focus.rgb()))
-        .on_click(on_check_updates)
-        .child(icon(IconName::Sync).text_color(theme.background.rgb()))
-        .child(
-            text(TextRole::SmallLabel, "Verificar atualizações").text_color(theme.background.rgb()),
-        );
-
-    let update_status = row()
-        .h(control_tokens::BUTTON_SM)
-        .items_center()
-        .gap(spacing::S1_5)
-        .px(spacing::S3)
-        .rounded(CONTROL_RADIUS)
-        .bg(theme.card.rgb())
-        .border_1()
-        .border_color(theme.border.rgb())
-        .child(icon(IconName::Info).text_color(theme.muted_foreground.rgb()))
-        .child(
-            text(TextRole::SmallLabel, "Verificação indisponível")
-                .text_color(theme.muted_foreground.rgb()),
-        );
 
     column()
         .flex_1()
@@ -118,27 +99,15 @@ pub(crate) fn settings_screen(
                 .child(text(TextRole::PageTitle, "Configurações"))
                 .child(text(
                     TextRole::PageSubtitle,
-                    "Gerencie a inicialização do Órbita e as atualizações dos seus apps.",
+                    "Gerencie os apps, as atualizações e a inicialização do Órbita.",
                 )),
         )
         .child(
             column()
                 .mt(spacing::S7)
                 .gap(spacing::S3_5)
-                .child(
-                    row()
-                        .items_center()
-                        .justify_between()
-                        .child(text(TextRole::SectionTitle, "Atualizações"))
-                        .child(
-                            row()
-                                .items_center()
-                                .gap(spacing::S4)
-                                .children(settings.update_check_attempted.then_some(update_status))
-                                .child(check_updates),
-                        ),
-                )
-                .child(installed_versions()),
+                .child(text(TextRole::SectionTitle, "Aplicativos"))
+                .child(application_list(settings, window, on_application_change)),
         )
         .child(
             column()
@@ -191,10 +160,16 @@ pub(crate) fn settings_screen(
         )
 }
 
-fn installed_versions() -> Div {
+fn application_list(
+    settings: &SettingsState,
+    window: &Window,
+    on_change: impl Fn(usize, bool, &mut Window, &mut App) + 'static,
+) -> Div {
     let theme = use_theme();
+    let on_change = Rc::new(on_change);
     // As versões instaladas ficam em aberto até que os apps sejam integrados.
     let version_column_width = px(154.0);
+    let enabled_column_width = px(84.0);
 
     column()
         .rounded(CARD_RADIUS)
@@ -213,29 +188,59 @@ fn installed_versions() -> Div {
                     text(TextRole::Monospace, "VERSÃO INSTALADA")
                         .w(version_column_width)
                         .flex_none(),
-                ),
-        )
-        .children(APPLICATIONS.into_iter().map(|(app_icon, name)| {
-            row()
-                .h(spacing::S10)
-                .items_center()
-                .pl(px(15.0))
-                .border_t_1()
-                .border_color(theme.border.rgb())
+                )
                 .child(
                     row()
-                        .flex_1()
+                        .w(enabled_column_width)
+                        .flex_none()
+                        .justify_center()
+                        .child(text(TextRole::Monospace, "ATIVADO")),
+                ),
+        )
+        .children(
+            APPLICATIONS
+                .into_iter()
+                .enumerate()
+                .map(|(index, (id, app_icon, name))| {
+                    let app = &settings.applications[index];
+                    let on_change = Rc::clone(&on_change);
+                    row()
+                        .h(spacing::S10)
                         .items_center()
-                        .gap(spacing::S2_5)
-                        .child(icon(app_icon).text_color(theme.muted_foreground.rgb()))
-                        .child(text(TextRole::Label, name)),
-                )
-                .child(
-                    text(TextRole::Monospace, "—")
-                        .w(version_column_width)
-                        .flex_none(),
-                )
-        }))
+                        .pl(px(15.0))
+                        .border_t_1()
+                        .border_color(theme.border.rgb())
+                        .child(
+                            row()
+                                .flex_1()
+                                .items_center()
+                                .gap(spacing::S2_5)
+                                .child(icon(app_icon).text_color(theme.muted_foreground.rgb()))
+                                .child(text(TextRole::Label, name)),
+                        )
+                        .child(
+                            text(TextRole::Monospace, "—")
+                                .w(version_column_width)
+                                .flex_none(),
+                        )
+                        .child(
+                            row()
+                                .w(enabled_column_width)
+                                .flex_none()
+                                .justify_center()
+                                .child(switch(
+                                    id,
+                                    app.enabled,
+                                    true,
+                                    &app.control,
+                                    window,
+                                    move |enabled, window, cx| {
+                                        on_change(index, enabled, window, cx)
+                                    },
+                                )),
+                        )
+                }),
+        )
 }
 
 fn preference_row(
