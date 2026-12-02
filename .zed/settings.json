@@ -1,0 +1,11 @@
+{
+  "lsp": {
+    "rust-analyzer": {
+      "binary": {
+        "env": {
+          "RUSTUP_TOOLCHAIN": "1.100.1"
+        }
+      }
+    }
+  }
+}
