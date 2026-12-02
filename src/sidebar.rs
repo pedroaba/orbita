@@ -1,8 +1,9 @@
 use std::rc::Rc;
 
-use gpui::{App, Window, div, prelude::*};
+use gpui::{App, Window, div, img, prelude::*, px};
 
 use crate::{
+    assets::ORBITA_LOGO,
     components::{IconName, TextRole, column, divider, nav_item, row, text},
     state::{RouteEnum, use_theme},
     theme::{BAR_HEIGHT, BODY_SIZE, RgbExt, SIDEBAR_WIDTH, spacing},
@@ -20,6 +21,15 @@ pub fn sidebar_component(
         .pt(BAR_HEIGHT)
         .px(spacing::S3)
         .gap(spacing::S1_5)
+        .child(
+            row()
+                .items_center()
+                .gap_2()
+                .px(spacing::S2)
+                .pb(spacing::S2)
+                .child(img(ORBITA_LOGO).size(px(26.0)))
+                .child(text(TextRole::Label, "Órbita")),
+        )
         .child(nav_item(
             "Início",
             IconName::Home,

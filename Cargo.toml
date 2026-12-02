@@ -2,19 +2,36 @@
 name = "orbita"
 version = "0.1.0"
 edition = "2024"
+rust-version = "1.100"
 
 [dependencies]
-gpui = "0.2.2"
+gpui-kit = { version = "0.12", default-features = false, features = ["gpui-pre", "component", "x11"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+tiny-skia = "0.12"
+tempfile = "3.27"
+dirs = "5"
 rust-embed = { version = "8.14.0", features = ["debug-embed"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
-tempfile = "3.27"
+opentelemetry = { version = "0.31", default-features = false, features = ["logs", "trace"] }
+opentelemetry_sdk = { version = "0.31", default-features = false, features = ["logs", "trace"] }
+opentelemetry-appender-tracing = { version = "0.31", default-features = false }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["registry", "std"] }
+serde_json = "1"
+libc = "0.2"
+jiff = "1"
 raw-window-handle = "0.6"
 objc2 = "0.6"
+block2 = "0.6"
+objc2-uniform-type-identifiers = { version = "0.3", default-features = false, features = ["UTCoreTypes", "UTType"] }
+async-channel = "2"
+global-hotkey = "0.7"
 objc2-foundation = { version = "0.3", default-features = false, features = [
-    "NSError", "NSString", "NSURL",
+    "NSArray", "NSBundle", "NSData", "NSDictionary", "NSError", "NSString", "NSURL",
 ] }
 objc2-app-kit = { version = "0.3", default-features = false, features = [
-    "NSAccessibility", "NSApplication", "NSButton", "NSControl", "NSResponder", "NSView", "NSWindow",
-    "NSWorkspace",
+    "NSAccessibility", "NSApplication", "NSButton", "NSControl", "NSEvent", "NSResponder", "NSView", "NSWindow",
+    "NSAlert", "NSImage", "NSMenu", "NSMenuItem", "NSPanel", "NSStatusBar", "NSStatusBarButton",
+    "NSStatusItem", "NSWorkspace", "NSPasteboard", "NSSavePanel", "NSColor", "NSColorSampler", "NSColorSpace", "block2", "objc2-uniform-type-identifiers",
 ] }

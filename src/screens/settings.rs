@@ -9,6 +9,8 @@ use crate::{
     theme::{CARD_RADIUS, RgbExt, control_tokens, spacing},
 };
 
+const CAPTURES_INDEX: usize = 0;
+
 const APPLICATIONS: [(&str, IconName, &str); 3] = [
     ("captures-enabled", IconName::Screenshot, "Capturas"),
     (
@@ -26,6 +28,7 @@ struct ApplicationState {
 
 pub(crate) struct SettingsState {
     applications: [ApplicationState; APPLICATIONS.len()],
+    application_error: Option<String>,
     pub(crate) automatic_updates_enabled: bool,
     automatic_updates_switch: SwitchState,
     login_startup_status: Option<LoginStatus>,
@@ -36,10 +39,11 @@ pub(crate) struct SettingsState {
 impl SettingsState {
     pub(crate) fn new(cx: &App) -> Self {
         Self {
-            applications: APPLICATIONS.map(|_| ApplicationState {
-                enabled: true,
+            applications: std::array::from_fn(|index| ApplicationState {
+                enabled: index != CAPTURES_INDEX || crate::captures::enabled(cx),
                 control: SwitchState::new(cx),
             }),
+            application_error: None,
             automatic_updates_enabled: true,
             automatic_updates_switch: SwitchState::new(cx),
             login_startup_status: None,
@@ -48,7 +52,17 @@ impl SettingsState {
         }
     }
 
-    pub(crate) fn set_application_enabled(&mut self, index: usize, enabled: bool) {
+    pub(crate) fn captures_enabled(&self) -> bool {
+        self.applications[CAPTURES_INDEX].enabled
+    }
+
+    pub(crate) fn set_application_enabled(&mut self, index: usize, enabled: bool, cx: &mut App) {
+        if index == CAPTURES_INDEX {
+            self.application_error = crate::captures::set_enabled(enabled, cx).err();
+            if self.application_error.is_some() {
+                return;
+            }
+        }
         self.applications[index].enabled = enabled;
     }
 
@@ -107,7 +121,12 @@ pub(crate) fn settings_screen(
                 .mt(spacing::S7)
                 .gap(spacing::S3_5)
                 .child(text(TextRole::SectionTitle, "Aplicativos"))
-                .child(application_list(settings, window, on_application_change)),
+                .child(application_list(settings, window, on_application_change))
+                .children(
+                    settings.application_error.clone().map(|error| {
+                        text(TextRole::SmallLabel, error).text_color(theme.error.rgb())
+                    }),
+                ),
         )
         .child(
             column()
@@ -167,7 +186,6 @@ fn application_list(
 ) -> Div {
     let theme = use_theme();
     let on_change = Rc::new(on_change);
-    // As versões instaladas ficam em aberto até que os apps sejam integrados.
     let version_column_width = px(154.0);
     let enabled_column_width = px(84.0);
 
@@ -219,9 +237,16 @@ fn application_list(
                                 .child(text(TextRole::Label, name)),
                         )
                         .child(
-                            text(TextRole::Monospace, "—")
-                                .w(version_column_width)
-                                .flex_none(),
+                            text(
+                                TextRole::Monospace,
+                                if index == CAPTURES_INDEX && crate::captures::AVAILABLE {
+                                    crate::captures::VERSION
+                                } else {
+                                    "—"
+                                },
+                            )
+                            .w(version_column_width)
+                            .flex_none(),
                         )
                         .child(
                             row()
@@ -231,7 +256,7 @@ fn application_list(
                                 .child(switch(
                                     id,
                                     app.enabled,
-                                    true,
+                                    index != CAPTURES_INDEX || crate::captures::AVAILABLE,
                                     &app.control,
                                     window,
                                     move |enabled, window, cx| {

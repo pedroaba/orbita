@@ -1,6 +1,8 @@
+extern crate gpui_kit as gpui;
+
 use gpui::{
-    App, Application, Bounds, Context, FocusHandle, KeyBinding, Menu, MenuItem, ObjectFit,
-    StyledImage, Window, WindowBounds, WindowOptions, actions, img, point, prelude::*, px, size,
+    App, Bounds, Context, FocusHandle, KeyBinding, Menu, MenuItem, ObjectFit, StyledImage, Window,
+    WindowBounds, WindowOptions, actions, img, point, prelude::*, px, size,
 };
 
 use crate::components::{column, row};
@@ -10,8 +12,10 @@ use crate::theme::RgbExt;
 
 mod about;
 mod assets;
+mod captures;
 mod components;
 mod header;
+mod kit_theme;
 mod login_startup;
 mod screens;
 mod sidebar;
@@ -26,8 +30,14 @@ struct Orbita {
 
 impl Orbita {
     fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+        cx.observe_window_activation(window, |_, window, cx| {
+            if window.is_window_active() {
+                captures::refresh_permission(cx);
+            }
+        })
+        .detach();
         let focus = cx.focus_handle();
-        window.focus(&focus);
+        window.focus(&focus, cx);
         Self {
             route: RouteEnum::default(),
             focus,
@@ -57,7 +67,7 @@ impl Render for Orbita {
             }
         });
         let on_application_change = cx.listener(|orbita, &(index, enabled), _, cx| {
-            orbita.settings.set_application_enabled(index, enabled);
+            orbita.settings.set_application_enabled(index, enabled, cx);
             cx.notify();
         });
         let on_automatic_updates_change = cx.listener(|orbita, &enabled, _, cx| {
@@ -85,7 +95,7 @@ impl Render for Orbita {
                     .object_fit(ObjectFit::Fill),
             )
             .child(match self.route {
-                RouteEnum::Home => screens::home_screen(),
+                RouteEnum::Home => screens::home_screen(self.settings.captures_enabled()),
                 RouteEnum::Settings => screens::settings_screen(
                     &self.settings,
                     window,
@@ -107,8 +117,8 @@ impl Render for Orbita {
             .id("orbita")
             .key_context("Orbita")
             .track_focus(&self.focus)
-            .on_action(|_: &FocusNext, window, _| window.focus_next())
-            .on_action(|_: &FocusPrevious, window, _| window.focus_prev())
+            .on_action(|_: &FocusNext, window, cx| window.focus_next(cx))
+            .on_action(|_: &FocusPrevious, window, cx| window.focus_prev(cx))
             .size_full()
             .bg(theme.background.rgb())
             .text_color(theme.foreground.rgb())
@@ -145,52 +155,96 @@ fn hide_zoom_button(window: &Window) {
 actions!(orbita, [Quit, Hide, About, FocusNext, FocusPrevious]);
 
 fn main() {
-    Application::new()
-        .with_assets(assets::AppAssets)
-        .run(|cx: &mut App| {
-            cx.on_action(|_: &Quit, cx| cx.quit());
-            cx.on_action(|_: &Hide, cx| cx.hide());
+    #[cfg(target_os = "macos")]
+    if let Some(result) = captures::run_diagnostic(&std::env::args_os().collect::<Vec<_>>()) {
+        if let Err(error) = result {
+            eprintln!("Diagnóstico do RSX: {error}");
+            std::process::exit(1);
+        }
+        return;
+    }
+    #[cfg(target_os = "macos")]
+    let _telemetry = captures::telemetry::init()
+        .inspect_err(|error| {
+            eprintln!("Os logs locais do RSX estão indisponíveis: {error}");
+        })
+        .ok();
+    let app = gpui::application().with_assets(assets::AppAssets);
+    #[cfg(target_os = "macos")]
+    app.on_reopen(open_orbita);
+    app.run(|cx: &mut App| {
+        gpui::init(cx);
+        ThemeState::init(cx);
+        kit_theme::init(cx);
+        captures::init(cx);
+        cx.on_action(|_: &Quit, cx| captures::quit(cx));
+        cx.on_action(|_: &Hide, cx| cx.hide());
 
-            cx.on_action(|_: &About, cx| about::open(cx));
+        cx.on_action(|_: &About, cx| about::open(cx));
+        cx.bind_keys([
+            KeyBinding::new("cmd-q", Quit, None),
+            KeyBinding::new("cmd-h", Hide, None),
+            KeyBinding::new("tab", FocusNext, Some("Orbita")),
+            KeyBinding::new("shift-tab", FocusPrevious, Some("Orbita")),
+        ]);
 
-            cx.bind_keys([
-                KeyBinding::new("cmd-q", Quit, None),
-                KeyBinding::new("cmd-h", Hide, None),
-                KeyBinding::new("tab", FocusNext, Some("Orbita")),
-                KeyBinding::new("shift-tab", FocusPrevious, Some("Orbita")),
-            ]);
-
-            cx.set_menus(vec![Menu {
-                name: "Órbita".into(),
-                items: vec![
-                    MenuItem::action("Ocultar Órbita", Hide),
-                    MenuItem::separator(),
-                    #[cfg(target_os = "macos")]
-                    MenuItem::action("Sobre o Órbita", About),
-                    MenuItem::action("Sair do Órbita", Quit),
-                ],
-            }]);
-
-            let bounds = Bounds::centered(None, size(px(1080.0), px(540.0)), cx);
-
-            let options = WindowOptions {
-                window_bounds: Some(WindowBounds::Windowed(bounds)),
-                is_resizable: false,
-                titlebar: Some(gpui::TitlebarOptions {
-                    title: Some("Órbita".into()),
-                    appears_transparent: true,
-                    traffic_light_position: Some(point(px(18.0), px(18.0))),
-                }),
-                ..Default::default()
-            };
-
-            cx.open_window(options, |window, cx| {
+        let app_menu = Menu {
+            disabled: false,
+            name: "Órbita".into(),
+            items: vec![
+                MenuItem::action("Ocultar Órbita", Hide),
+                MenuItem::separator(),
                 #[cfg(target_os = "macos")]
-                hide_zoom_button(window);
+                MenuItem::action("Sobre o Órbita", About),
+                MenuItem::action("Sair do Órbita", Quit),
+            ],
+        };
+        #[cfg(target_os = "macos")]
+        let menus = captures::menus::build(app_menu, cx);
+        #[cfg(not(target_os = "macos"))]
+        let menus = vec![app_menu];
+        cx.set_menus(menus);
 
-                cx.new(|cx| Orbita::new(window, cx))
-            })
-            .expect("Não foi possível abrir a janela do Órbita");
-            cx.activate(true);
-        });
+        open_orbita(cx);
+        let demo = std::env::args().any(|arg| arg == "--rsx-demo");
+        captures::finish_startup(demo, cx);
+    });
+}
+
+fn open_orbita(cx: &mut App) {
+    #[cfg(target_os = "macos")]
+    cx.set_activation_policy(gpui::ActivationPolicy::Regular);
+    if let Some(handle) = cx
+        .windows()
+        .iter()
+        .find_map(|window| window.downcast::<Orbita>())
+        && handle
+            .update(cx, |_, window, _| window.activate_window())
+            .is_ok()
+    {
+        cx.activate(true);
+        return;
+    }
+    let bounds = Bounds::centered(None, size(px(1080.0), px(540.0)), cx);
+
+    let options = WindowOptions {
+        window_bounds: Some(WindowBounds::Windowed(bounds)),
+        is_resizable: false,
+        titlebar: Some(gpui::TitlebarOptions {
+            title: Some("Órbita".into()),
+            appears_transparent: true,
+            traffic_light_position: Some(point(px(18.0), px(18.0))),
+        }),
+        ..Default::default()
+    };
+
+    cx.open_window(options, |window, cx| {
+        ThemeState::observe(window);
+        #[cfg(target_os = "macos")]
+        hide_zoom_button(window);
+
+        cx.new(|cx| Orbita::new(window, cx))
+    })
+    .expect("Não foi possível abrir a janela do Órbita");
+    cx.activate(true);
 }

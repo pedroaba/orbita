@@ -20,7 +20,27 @@ Explorador de arquivos em desenvolvimento com Rust, Tauri, Next.js e TypeScript.
 
 ## Status
 
-O Órbita está na fase inicial do projeto. A tecnologia do app e a forma de integrar as três ferramentas ainda serão definidas.
+### Capturas no Órbita
+
+Para compilar, use Rust 1.100 ou mais recente. Para que o macOS atribua a autorização ao Órbita, abra o pacote pelo LaunchServices:
+
+```sh
+ORBITA_CODESIGN_IDENTITY="Nome do certificado no Chaves" bash scripts/bundle-macos.sh
+python3 scripts/install-macos.py
+open /Applications/Orbita.app
+```
+
+Para compilações de uso diário, defina `ORBITA_CODESIGN_IDENTITY` com a mesma identidade de assinatura a cada compilação. Para um pacote de diagnóstico, use `ORBITA_ALLOW_ADHOC=1 bash scripts/bundle-macos.sh`. O macOS pode exigir nova autorização depois de recompilar uma versão ad-hoc. Em atualizações, encerre o Órbita e execute os mesmos comandos com a identidade usada na instalação. Conceda **Gravação de Tela** ao pacote instalado, em **Ajustes do Sistema → Privacidade e Segurança**.
+
+No macOS, use o ícone do **RSX** na barra de menus e escolha **Capturar tela principal**, **Capturar região…** ou **Capturar janela…**. Essas ações também estão no menu **Captura** quando o Órbita está ativo. O RSX continua disponível em segundo plano quando você fecha a janela do Órbita. O editor abre após uma captura bem-sucedida e **Mostrar editor** traz a captura atual de volta. O macOS pode pedir permissão de gravação de tela no primeiro uso. A captura é copiada automaticamente como PNG e fica disponível para anotar.
+
+O editor oferece seta, retângulo e desenho livre, seletor flutuante com HEX, HSB/RGB, opacidade, conta-gotas e coleção persistente, espessura do traço, zoom e histórico de 100 operações. Use **⌘Z** e **⌘⇧Z** para desfazer e refazer, **⌘C** para copiar e **⌘S** para salvar. A exportação usa os pixels da imagem original. Em **Atalhos…**, selecione **Tela principal** ou **Selecionar região ou janela**, pressione a combinação e clique em **Aplicar**. Esc cancela a gravação e Tab passa ao próximo controle. A opção **Capturas** em Configurações fica salva e controla o ícone na barra de menus, novas capturas e o registro desses atalhos.
+
+O módulo em `src/captures/` mantém o documento e a geometria separados da captura do macOS, da exportação PNG e da interface. Os controles usam GPUI Kit com os tokens claro e escuro do Órbita. `cargo run -- --rsx-demo` abre uma imagem sintética para experimentar o editor sem capturar a tela. A área de transferência e os drives seguem como futuras integrações.
+
+Use **Permissão de captura…** para consultar o estado, solicitar acesso ou abrir Ajustes. Em **Aparência…**, selecione Claro, Escuro ou Sistema com prévia antes de aplicar. **Ver logs…** abre os registros locais do RSX, com filtros, busca e detalhes. Os arquivos ficam em `~/Library/Logs/Orbita/RSX`.
+
+O binário do pacote também oferece os diagnósticos `--rsx-diagnostics PASTA` (PNG sintético 4K e clipboard privado) e `--rsx-capture-access-diagnostics ARQUIVO.json` (consulta a permissão e, se já autorizada, testa duas capturas da tela principal sem guardar imagens). Para conferir a autorização sem capturar, use `--rsx-permission-status`. Ao validar a autorização do pacote, lance-o com `open -n -W /Applications/Orbita.app --args ...`, substituindo `...` pelo diagnóstico e seus argumentos.
 
 ## Licença
 

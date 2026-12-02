@@ -347,6 +347,7 @@ pub mod shadow_tokens {
 
     const fn layer(y: f32, blur: f32, spread: f32, opacity: f32) -> BoxShadow {
         BoxShadow {
+            inset: false,
             color: Hsla {
                 h: 0.0,
                 s: 0.0,

@@ -27,8 +27,7 @@ fn toggle_theme_component() -> Stateful<Div> {
         .hover(|style| style.bg(theme.hover.rgb()))
         .focus(|style| style.border_color(theme.focus.rgb()))
         .on_click(|_event, _window, cx| {
-            ThemeState::toggle();
-            cx.refresh_windows();
+            ThemeState::toggle(cx);
         })
         .child(theme_icon)
 }

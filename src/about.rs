@@ -1,5 +1,8 @@
-use gpui::{App, Bounds, Context, Window, WindowBounds, WindowOptions, div, prelude::*, px, size};
+use gpui::{
+    App, Bounds, Context, Window, WindowBounds, WindowOptions, div, img, prelude::*, px, size,
+};
 
+use crate::assets::ORBITA_LOGO;
 use crate::components::{TextRole, column, row, text};
 use crate::state::use_theme;
 use crate::theme::{self, RgbExt};
@@ -14,7 +17,7 @@ pub(crate) fn open(cx: &mut App) {
         return;
     }
 
-    let bounds = Bounds::centered(None, size(px(420.0), px(240.0)), cx);
+    let bounds = Bounds::centered(None, size(px(420.0), px(296.0)), cx);
     let options = WindowOptions {
         window_bounds: Some(WindowBounds::Windowed(bounds)),
         is_resizable: false,
@@ -53,6 +56,7 @@ impl Render for AboutView {
                     .justify_center()
                     .gap_2()
                     .text_center()
+                    .child(img(ORBITA_LOGO).size(px(56.0)))
                     .child(
                         div()
                             .text_size(px(22.0))

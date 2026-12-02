@@ -37,7 +37,14 @@ fn application_card_component(app: ApplicationCardComponentProps) -> Div {
         .child(text(TextRole::Body, app.app_description))
 }
 
-pub(crate) fn home_screen() -> Div {
+pub(crate) fn home_screen(captures_enabled: bool) -> Div {
+    let status = if !crate::captures::AVAILABLE {
+        "Disponível no macOS"
+    } else if captures_enabled {
+        "Ativo na barra de menus"
+    } else {
+        "Desativado em Configurações"
+    };
     column()
         .px(spacing::S10)
         .pt(spacing::S9)
@@ -49,7 +56,7 @@ pub(crate) fn home_screen() -> Div {
                 .child(text(TextRole::PageTitle, "Início"))
                 .child(text(
                     TextRole::PageSubtitle,
-                    "Abra seus aplicativos em janelas independentes.",
+                    "Aplicativos integrados ao Órbita.",
                 )),
         )
         .child(
@@ -62,8 +69,8 @@ pub(crate) fn home_screen() -> Div {
                         .child(application_card_component(ApplicationCardComponentProps {
                             icon_name: IconName::Screenshot,
                             app_name: "RSX",
-                            app_description: "Capture a tela, uma região ou uma janela.",
-                        }))
+                            app_description: "Capture e anote a tela, uma região ou uma janela.",
+                        }).child(text(TextRole::Metadata, status).mt(spacing::S1)))
                         .child(application_card_component(ApplicationCardComponentProps {
                             icon_name: IconName::Clipboard,
                             app_name: "ClipX",
