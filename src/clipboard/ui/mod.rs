@@ -42,6 +42,11 @@ pub(super) struct ClipboardView {
     scroll: UniformListScrollHandle,
     target: Option<PasteTarget>,
     feedback: Option<String>,
+    preview_formatted: bool,
+    preview_wrap: bool,
+    preview_expanded: bool,
+    preview_cache: Option<preview::PreviewContent>,
+    preview_copied: Option<i64>,
 }
 
 impl ClipboardView {
@@ -95,6 +100,11 @@ impl ClipboardView {
             scroll: UniformListScrollHandle::new(),
             target,
             feedback: None,
+            preview_formatted: true,
+            preview_wrap: false,
+            preview_expanded: false,
+            preview_cache: None,
+            preview_copied: None,
         };
 
         view.refresh(cx);
@@ -139,6 +149,7 @@ impl ClipboardView {
         self.selected = Some(id);
         cx.global_mut::<SearchSession>().selected = self.selected;
         self.feedback = None;
+        self.preview_copied = None;
         cx.notify();
     }
 
@@ -230,6 +241,10 @@ impl ClipboardView {
         let shortcut = modifiers.platform || modifiers.control;
 
         match key.as_str() {
+            "escape" if self.preview_expanded => {
+                self.preview_expanded = false;
+                cx.notify();
+            }
             "escape" => window.remove_window(),
             "up" if !shortcut && !modifiers.alt => self.move_selection(-1, cx),
             "down" if !shortcut && !modifiers.alt => self.move_selection(1, cx),
@@ -281,20 +296,27 @@ impl Render for ClipboardView {
             .child(self.render_search(cx))
             .child(self.render_feedback(cx))
             .child(
-                column().flex_1().min_h_0().overflow_hidden().child(
-                    h_resizable("clipx-panels")
-                        .child(
-                            resizable_panel()
-                                .size(gpui::px(340.))
-                                .size_range(gpui::px(270.)..gpui::px(900.))
-                                .child(self.render_list(cx)),
-                        )
-                        .child(
-                            resizable_panel()
-                                .size_range(gpui::px(270.)..gpui::px(2400.))
-                                .child(self.render_preview()),
-                        ),
-                ),
+                column()
+                    .flex_1()
+                    .min_h_0()
+                    .overflow_hidden()
+                    .child(if self.preview_expanded {
+                        self.render_preview(cx).into_any_element()
+                    } else {
+                        h_resizable("clipx-panels")
+                            .child(
+                                resizable_panel()
+                                    .size(gpui::px(340.))
+                                    .size_range(gpui::px(270.)..gpui::px(900.))
+                                    .child(self.render_list(cx)),
+                            )
+                            .child(
+                                resizable_panel()
+                                    .size_range(gpui::px(270.)..gpui::px(2400.))
+                                    .child(self.render_preview(cx)),
+                            )
+                            .into_any_element()
+                    }),
             )
             .child(self.render_footer(cx))
     }
