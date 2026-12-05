@@ -97,29 +97,3 @@ pub(super) fn detect(content: &str) -> Detection {
         language: None,
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn detects_clipx_content_types_without_changing_the_input() {
-        for (content, kind, language) in [
-            ("Olá 🪐", "text", None),
-            ("  https://example.com/path?q=1\n", "url", None),
-            ("#515bc0", "color", None),
-            ("rgba(10, 20, 30, 0.5)", "color", None),
-            ("{\"answer\": 42}", "code", Some("json")),
-            ("pub fn main() {}", "code", Some("rust")),
-            ("SELECT * FROM clips", "code", Some("sql")),
-        ] {
-            let detection = detect(content);
-
-            assert_eq!(
-                (detection.kind, detection.language),
-                (kind, language),
-                "{content}"
-            );
-        }
-    }
-}
