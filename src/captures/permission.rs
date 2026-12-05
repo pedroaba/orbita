@@ -1,9 +1,6 @@
 use gpui::{
     AnyWindowHandle, App, Context, Global, Window,
-    component::{
-        Disableable,
-        button::{Button, ButtonVariants},
-    },
+    component::{Disableable, button::ButtonVariants},
     prelude::*,
 };
 
@@ -13,7 +10,9 @@ use super::{
     preferences,
 };
 use crate::{
-    components::{TextRole, column, row, text},
+    components::{
+        TextRole, button, column, prepare_window, row, text, window_frame, window_options,
+    },
     state::use_theme,
     theme::{RgbExt, spacing},
 };
@@ -152,8 +151,9 @@ pub(super) fn show(cx: &mut App) {
         cx.refresh_windows();
         return;
     }
-    let options = notice::options("Permissão de captura", 550., 345., cx);
+    let options = window_options("Permissão de captura", 550., 393., cx);
     match gpui::open_window(options, cx, |window, cx| {
+        prepare_window("Permissão de captura", window);
         cx.new(|cx| {
             cx.observe_window_activation(window, |_, window, cx| {
                 if window.is_window_active() {
@@ -180,7 +180,8 @@ impl Render for PermissionView {
         let granted = status(cx);
         let bundled = packaged();
         let requesting = request_in_progress(cx);
-        column().size_full().p(spacing::S5).gap_3().bg(use_theme().background.rgb())
+        window_frame(
+            column().size_full().p(spacing::S5).gap_3().bg(use_theme().background.rgb())
             .child(text(TextRole::SectionTitle, "Permissão de captura"))
             .child(text(TextRole::Label, if requesting { "Aguardando resposta do macOS…" } else if granted { "Captura autorizada" } else { "Captura bloqueada" }))
             .child(text(TextRole::Body, if granted {
@@ -191,18 +192,19 @@ impl Render for PermissionView {
                 "Abra o pacote Orbita.app para que o macOS atribua a permissão ao Órbita. Esta execução foi iniciada como binário de desenvolvimento."
             }))
             .children((!bundled && !granted).then(development_bundle).flatten().map(|path| {
-                Button::new("reveal-orbita-bundle").secondary().tab_index(0)
+                button("reveal-orbita-bundle").secondary()
                     .label("Mostrar Orbita.app no Finder")
                     .on_click(move |_, _, cx| cx.reveal_path(&path))
             }))
             .child(row().flex_wrap().gap_2().mt_auto()
-                .child(Button::new("permission-settings").primary().label("Abrir Ajustes").tab_index(0)
+                .child(button("permission-settings").primary().label("Abrir Ajustes")
                     .on_click(|_, _, cx| cx.open_url(SCREEN_SETTINGS)))
-                .child(Button::new("permission-request").secondary().label("Solicitar acesso").tab_index(0)
+                .child(button("permission-request").secondary().label("Solicitar acesso")
                     .disabled(!bundled || granted || requesting).on_click(|_, _, cx| request(cx, |_, _| {})))
-                .child(Button::new("permission-refresh").ghost().label("Verificar novamente").tab_index(0)
+                .child(button("permission-refresh").ghost().label("Verificar novamente")
                     .disabled(requesting).on_click(|_, _, cx| { refresh(cx); cx.refresh_windows(); }))
-                .child(Button::new("permission-close").ghost().label("Fechar").tab_index(0)
+                .child(button("permission-close").ghost().label("Fechar")
                     .on_click(|_, window, _| window.remove_window())))
+        )
     }
 }

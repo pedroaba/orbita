@@ -7,9 +7,9 @@ use gpui::{
     div, px,
 };
 
-use super::{Editor, toolbar::button};
+use super::Editor;
 use crate::{
-    components::{TextRole, row, text},
+    components::{TextRole, row, text, toolbar_button},
     state::use_theme,
     theme::{RgbExt, spacing},
 };
@@ -32,7 +32,7 @@ impl Editor {
                         cx.notify();
                     }))
                     .trigger(
-                        button("Cor do traço")
+                        toolbar_button("stroke-color", "Cor do traço")
                             .ghost()
                             .label("")
                             .accessibility_label("Cor do traço")

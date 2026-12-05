@@ -3,7 +3,7 @@ use gpui::{
     UniformListScrollHandle, Window,
     component::{
         Disableable, Selectable, Sizable,
-        button::{Button, ButtonVariants},
+        button::ButtonVariants,
         h_resizable,
         input::{InputEvent, InputState},
         resizable_panel,
@@ -14,12 +14,12 @@ use gpui::{
 };
 use std::path::PathBuf;
 
-use super::{
-    logs::{self, Entry, Filter, Snapshot},
-    notice,
-};
+use super::logs::{self, Entry, Filter, Snapshot};
 use crate::{
-    components::{InputStyle, TextRole, column, input, row, text},
+    components::{
+        InputStyle, TextRole, button, column, input, prepare_window, row, text, window_frame,
+        window_options,
+    },
     state::use_theme,
     theme::{RgbExt, spacing},
 };
@@ -36,9 +36,10 @@ pub(super) fn open(cx: &mut App) -> gpui::Result<()> {
         cx.activate(true);
         return Ok(());
     }
-    let mut options = notice::options("Logs do RSX", 940., 640., cx);
+    let mut options = window_options("Logs do RSX", 940., 688., cx);
     options.window_min_size = Some(size(px(720.), px(480.)));
     let (handle, _) = gpui::open_window(options, cx, |window, cx| {
+        prepare_window("Logs do RSX", window);
         cx.new(|cx| LogsView::new(window, cx))
     })?;
     cx.set_global(LogsWindow(handle));
@@ -306,7 +307,7 @@ impl LogsView {
                     .items_center()
                     .child(text(TextRole::Label, "Detalhes"))
                     .child(
-                        Button::new("logs-copy")
+                        button("logs-copy")
                             .label("Copiar")
                             .small()
                             .ghost()
@@ -343,95 +344,97 @@ impl Render for LogsView {
                 )
             })
         });
-        column()
-            .size_full()
-            .min_h_0()
-            .p(spacing::S4)
-            .gap_3()
-            .bg(theme.background.rgb())
-            .text_color(theme.foreground.rgb())
-            .child(
-                row()
-                    .gap_2()
-                    .items_center()
-                    .child(input(&self.search, InputStyle::Default).flex_1())
-                    .child(
-                        Button::new("logs-search")
-                            .label("Buscar")
-                            .secondary()
-                            .on_click(cx.listener(|view, _, _, cx| view.apply_query(cx))),
-                    )
-                    .child(
-                        Button::new("logs-refresh")
-                            .label("Atualizar")
-                            .secondary()
-                            .disabled(self.loading)
-                            .on_click(cx.listener(|view, _, _, cx| view.reload(cx))),
-                    )
-                    .child(
-                        Button::new("logs-folder")
-                            .label("Abrir pasta de logs")
-                            .ghost()
-                            .disabled(self.paths.is_empty())
-                            .on_click(cx.listener(|view, _, _, cx| {
-                                if let Some(path) = view.paths.first() {
-                                    cx.open_with_system(path);
-                                }
-                            })),
-                    ),
-            )
-            .child(
-                row().gap_1().children(
-                    [
-                        (Filter::All, "Todos"),
-                        (Filter::Errors, "Erros"),
-                        (Filter::Warnings, "Avisos"),
-                        (Filter::Operations, "Operações"),
-                    ]
-                    .into_iter()
-                    .map(|(filter, label)| {
-                        Button::new(label)
-                            .label(label)
-                            .small()
-                            .ghost()
-                            .selected(self.filter == filter)
-                            .on_click(cx.listener(move |view, _, _, cx| {
-                                view.filter = filter;
-                                view.refilter(cx);
-                            }))
-                    }),
-                ),
-            )
-            .children(issues.map(|message| text(TextRole::Metadata, message)))
-            .child(text(
-                TextRole::Metadata,
-                format!(
-                    "{} de {} registros · {} com erro",
-                    self.matches.len(),
-                    self.snapshot.entries.len(),
-                    self.snapshot
-                        .entries
-                        .iter()
-                        .filter(|entry| entry.is_error())
-                        .count(),
-                ),
-            ))
-            .child(
-                column().flex_1().min_h_0().child(
-                    h_resizable("logs-split")
+        window_frame(
+            column()
+                .size_full()
+                .min_h_0()
+                .p(spacing::S4)
+                .gap_3()
+                .bg(theme.background.rgb())
+                .text_color(theme.foreground.rgb())
+                .child(
+                    row()
+                        .gap_2()
+                        .items_center()
+                        .child(input(&self.search, InputStyle::Default).flex_1())
                         .child(
-                            resizable_panel()
-                                .size(px(426.))
-                                .size_range(px(320.)..gpui::Pixels::MAX)
-                                .child(self.list_panel(cx)),
+                            button("logs-search")
+                                .label("Buscar")
+                                .secondary()
+                                .on_click(cx.listener(|view, _, _, cx| view.apply_query(cx))),
                         )
                         .child(
-                            resizable_panel()
-                                .size_range(px(280.)..gpui::Pixels::MAX)
-                                .child(Self::detail_panel(detail)),
+                            button("logs-refresh")
+                                .label("Atualizar")
+                                .secondary()
+                                .disabled(self.loading)
+                                .on_click(cx.listener(|view, _, _, cx| view.reload(cx))),
+                        )
+                        .child(
+                            button("logs-folder")
+                                .label("Abrir pasta de logs")
+                                .ghost()
+                                .disabled(self.paths.is_empty())
+                                .on_click(cx.listener(|view, _, _, cx| {
+                                    if let Some(path) = view.paths.first() {
+                                        cx.open_with_system(path);
+                                    }
+                                })),
                         ),
+                )
+                .child(
+                    row().gap_1().children(
+                        [
+                            (Filter::All, "Todos"),
+                            (Filter::Errors, "Erros"),
+                            (Filter::Warnings, "Avisos"),
+                            (Filter::Operations, "Operações"),
+                        ]
+                        .into_iter()
+                        .map(|(filter, label)| {
+                            button(label)
+                                .label(label)
+                                .small()
+                                .ghost()
+                                .selected(self.filter == filter)
+                                .on_click(cx.listener(move |view, _, _, cx| {
+                                    view.filter = filter;
+                                    view.refilter(cx);
+                                }))
+                        }),
+                    ),
+                )
+                .children(issues.map(|message| text(TextRole::Metadata, message)))
+                .child(text(
+                    TextRole::Metadata,
+                    format!(
+                        "{} de {} registros · {} com erro",
+                        self.matches.len(),
+                        self.snapshot.entries.len(),
+                        self.snapshot
+                            .entries
+                            .iter()
+                            .filter(|entry| entry.is_error())
+                            .count(),
+                    ),
+                ))
+                .child(
+                    column().flex_1().min_h_0().child(
+                        h_resizable("logs-split")
+                            .child(
+                                resizable_panel()
+                                    .size(px(426.))
+                                    .size_range(px(320.)..gpui::Pixels::MAX)
+                                    .child(self.list_panel(cx)),
+                            )
+                            .child(
+                                resizable_panel()
+                                    .size_range(px(280.)..gpui::Pixels::MAX)
+                                    .child(Self::detail_panel(detail)),
+                            ),
+                    ),
                 ),
-            )
+        )
     }
 }
 

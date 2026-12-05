@@ -1,15 +1,13 @@
 use gpui::{
     AnyWindowHandle, App, Context, Global, Window,
-    component::{
-        Selectable,
-        button::{Button, ButtonVariants},
-    },
+    component::{Selectable, button::ButtonVariants},
     prelude::*,
 };
 
-use super::notice;
 use crate::{
-    components::{TextRole, column, row, text},
+    components::{
+        TextRole, button, column, prepare_window, row, text, window_frame, window_options,
+    },
     state::{ThemePreference, ThemeState, use_theme},
     theme::{RgbExt, spacing},
 };
@@ -26,9 +24,9 @@ pub(super) fn open(cx: &mut App) -> gpui::Result<()> {
         cx.activate(true);
         return Ok(());
     }
-    let options = notice::options("Aparência do Órbita", 470., 270., cx);
+    let options = window_options("Aparência do Órbita", 470., 318., cx);
     let (handle, _) = gpui::open_window(options, cx, |window, cx| {
-        ThemeState::observe(window);
+        prepare_window("Aparência do Órbita", window);
         cx.new(|_| Appearance {
             preference: ThemeState::preference(),
             error: None,
@@ -54,72 +52,74 @@ struct Appearance {
 impl Render for Appearance {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let theme = use_theme();
-        column()
-            .size_full()
-            .p(spacing::S5)
-            .gap_3()
-            .bg(theme.background.rgb())
-            .child(text(TextRole::SectionTitle, "Aparência"))
-            .child(text(
-                TextRole::Body,
-                "Escolha o tema usado no Órbita e no editor do RSX.",
-            ))
-            .child(
-                row().gap_2().children(
-                    [
-                        (ThemePreference::Light, "Claro"),
-                        (ThemePreference::Dark, "Escuro"),
-                        (ThemePreference::System, "Sistema"),
-                    ]
-                    .into_iter()
-                    .map(|(preference, label)| {
-                        Button::new(label)
-                            .label(label)
-                            .secondary()
-                            .selected(self.preference == preference)
-                            .tab_index(0)
-                            .on_click(cx.listener(move |view, _, _, cx| {
-                                view.preference = preference;
-                                ThemeState::preview(Some(preference), cx);
-                                cx.notify();
-                            }))
-                    }),
-                ),
-            )
-            .children(
-                self.error
-                    .clone()
-                    .map(|error| text(TextRole::SmallLabel, error).text_color(theme.error.rgb())),
-            )
-            .child(
-                row()
-                    .mt_auto()
-                    .justify_end()
-                    .gap_2()
-                    .child(
-                        Button::new("cancel-appearance")
-                            .ghost()
-                            .label("Cancelar")
-                            .tab_index(0)
-                            .on_click(|_, window, _| window.remove_window()),
-                    )
-                    .child(
-                        Button::new("save-appearance")
-                            .primary()
-                            .label("Aplicar")
-                            .tab_index(0)
-                            .on_click(cx.listener(|view, _, window, cx| {
-                                match ThemeState::apply(view.preference, cx) {
-                                    Ok(()) => window.remove_window(),
-                                    Err(error) => {
-                                        view.error = Some(format!(
-                                            "Não foi possível guardar a aparência: {error}"
-                                        ));
-                                        cx.notify();
-                                    }
-                                }
-                            })),
+        window_frame(
+            column()
+                .size_full()
+                .p(spacing::S5)
+                .gap_3()
+                .bg(theme.background.rgb())
+                .child(text(TextRole::SectionTitle, "Aparência"))
+                .child(text(
+                    TextRole::Body,
+                    "Escolha o tema usado no Órbita e no editor do RSX.",
+                ))
+                .child(
+                    row().gap_2().children(
+                        [
+                            (ThemePreference::Light, "Claro"),
+                            (ThemePreference::Dark, "Escuro"),
+                            (ThemePreference::System, "Sistema"),
+                        ]
+                        .into_iter()
+                        .map(|(preference, label)| {
+                            button(label)
+                                .label(label)
+                                .secondary()
+                                .selected(self.preference == preference)
+                                .on_click(cx.listener(move |view, _, _, cx| {
+                                    view.preference = preference;
+                                    ThemeState::preview(Some(preference), cx);
+                                    cx.notify();
+                                }))
+                        }),
                     ),
-            )
+                )
+                .children(
+                    self.error.clone().map(|error| {
+                        text(TextRole::SmallLabel, error).text_color(theme.error.rgb())
+                    }),
+                )
+                .child(
+                    row()
+                        .mt_auto()
+                        .justify_end()
+                        .gap_2()
+                        .child(
+                            button("cancel-appearance")
+                                .ghost()
+                                .label("Cancelar")
+                                .on_click(|_, window, _| window.remove_window()),
+                        )
+                        .child(
+                            button("save-appearance")
+                                .primary()
+                                .label("Aplicar")
+                                .on_click(cx.listener(
+                                    |view, _, window, cx| match ThemeState::apply(
+                                        view.preference,
+                                        cx,
+                                    ) {
+                                        Ok(()) => window.remove_window(),
+                                        Err(error) => {
+                                            view.error = Some(format!(
+                                                "Não foi possível guardar a aparência: {error}"
+                                            ));
+                                            cx.notify();
+                                        }
+                                    },
+                                )),
+                        ),
+                ),
+        )
     }
 }

@@ -1,18 +1,15 @@
 use gpui::{
     Context, Div, ParentElement, Styled,
-    component::{
-        Disableable, Selectable,
-        button::{Button, ButtonVariants},
-    },
+    component::{Disableable, Selectable, button::ButtonVariants},
     px,
 };
 
 use super::{Editor, Zoom};
 use crate::{
     captures::document::Tool,
-    components::{IconName, TextRole, icon, row, small_button, text},
+    components::{IconName, TextRole, icon, row, text, toolbar_button, toolbar_group},
     state::use_theme,
-    theme::{BAR_HEIGHT, CONTROL_RADIUS, RgbExt, spacing},
+    theme::{BAR_HEIGHT, RgbExt, spacing},
 };
 
 impl Editor {
@@ -43,12 +40,24 @@ impl Editor {
                 row()
                     .items_center()
                     .gap_2()
-                    .child(button("Copiar PNG").outline().disabled(!ready).on_click(
-                        cx.listener(|editor, _, window, cx| editor.export(false, window, cx)),
-                    ))
-                    .child(button("Salvar PNG…").primary().disabled(!ready).on_click(
-                        cx.listener(|editor, _, window, cx| editor.export(true, window, cx)),
-                    )),
+                    .child(
+                        toolbar_button("Copiar PNG", "Copiar PNG")
+                            .outline()
+                            .disabled(!ready)
+                            .on_click(cx.listener(|editor, _, window, cx| {
+                                editor.export(false, window, cx)
+                            })),
+                    )
+                    .child(
+                        toolbar_button("Salvar PNG…", "Salvar PNG…")
+                            .primary()
+                            .disabled(!ready)
+                            .on_click(
+                                cx.listener(|editor, _, window, cx| {
+                                    editor.export(true, window, cx)
+                                }),
+                            ),
+                    ),
             )
     }
 
@@ -66,13 +75,13 @@ impl Editor {
                 toolbar_group()
                     .gap_1()
                     .child(
-                        button("Desfazer")
+                        toolbar_button("Desfazer", "Desfazer")
                             .ghost()
                             .disabled(!ready || !doc.can_undo())
                             .on_click(cx.listener(|editor, _, _, cx| editor.undo(cx))),
                     )
                     .child(
-                        button("Refazer")
+                        toolbar_button("Refazer", "Refazer")
                             .ghost()
                             .disabled(!ready || !doc.can_redo())
                             .on_click(cx.listener(|editor, _, _, cx| editor.redo(cx))),
@@ -97,7 +106,7 @@ impl Editor {
                 toolbar_group()
                     .gap_1()
                     .children(tools.into_iter().map(|(tool, label)| {
-                        button(label)
+                        toolbar_button(label, label)
                             .ghost()
                             .selected(self.tool == tool)
                             .disabled(!ready)
@@ -117,7 +126,7 @@ impl Editor {
                         [(2., "2"), (4., "4"), (8., "8"), (12., "12")]
                             .into_iter()
                             .map(|(width, label)| {
-                                button(label)
+                                toolbar_button(label, label)
                                     .ghost()
                                     .selected(self.style.width == width)
                                     .disabled(!ready)
@@ -134,43 +143,28 @@ impl Editor {
         toolbar_group()
             .gap_1()
             .child(
-                button("Ajustar")
+                toolbar_button("Ajustar", "Ajustar")
                     .ghost()
                     .selected(matches!(self.zoom, Zoom::Fit))
                     .on_click(cx.listener(|editor, _, _, cx| editor.set_zoom(Zoom::Fit, cx))),
             )
             .child(
-                button("100%")
+                toolbar_button("100%", "100%")
                     .ghost()
                     .selected(matches!(self.zoom, Zoom::Scale(1.)))
                     .on_click(cx.listener(|editor, _, _, cx| editor.set_zoom(Zoom::Scale(1.), cx))),
             )
             .child(
-                button("−")
+                toolbar_button("−", "−")
                     .ghost()
                     .accessibility_label("Diminuir zoom")
                     .on_click(cx.listener(|editor, _, _, cx| editor.zoom_by(0.8, cx))),
             )
             .child(
-                button("+")
+                toolbar_button("+", "+")
                     .ghost()
                     .accessibility_label("Aumentar zoom")
                     .on_click(cx.listener(|editor, _, _, cx| editor.zoom_by(1.25, cx))),
             )
     }
-}
-
-fn toolbar_group() -> Div {
-    let theme = use_theme();
-    row()
-        .items_center()
-        .p(spacing::S0_5)
-        .rounded(CONTROL_RADIUS)
-        .border_1()
-        .border_color(theme.border.rgb())
-        .bg(theme.card.rgb())
-}
-
-pub(super) fn button(label: &'static str) -> Button {
-    small_button(label).label(label).rounded(CONTROL_RADIUS)
 }

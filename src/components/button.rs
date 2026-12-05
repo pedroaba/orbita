@@ -9,7 +9,12 @@ use gpui::{
 /// Compact action with keyboard navigation enabled.
 /// The caller supplies the label, variant and action.
 pub(crate) fn small_button(id: impl Into<ElementId>) -> Button {
-    Button::new(id).small().tab_index(0)
+    button(id).small()
+}
+
+/// Standard action with keyboard navigation enabled.
+pub(crate) fn button(id: impl Into<ElementId>) -> Button {
+    Button::new(id).tab_index(0)
 }
 
 /// Compact toolbar action; tooltips and callbacks belong to the caller.

@@ -1,19 +1,17 @@
 use gpui::{
     App, Context, Div, Keystroke, Modifiers, Window,
-    component::{
-        Selectable,
-        button::{Button, ButtonVariants},
-    },
-    point,
+    component::{Selectable, button::ButtonVariants},
     prelude::*,
     px, size,
 };
 
 use super::{Shortcuts, canonical, configure, macos, set_recording};
 use crate::{
-    components::{TextRole, column, divider, row, text},
-    state::{ThemeState, use_theme},
-    theme::{BAR_HEIGHT, BODY_SIZE, CARD_RADIUS, RgbExt, spacing},
+    components::{
+        TextRole, button, column, divider, prepare_window, row, text, window_frame, window_options,
+    },
+    state::use_theme,
+    theme::{BODY_SIZE, CARD_RADIUS, RgbExt, spacing},
 };
 
 const LABELS: [&str; 2] = ["Tela principal", "Selecionar região ou janela"];
@@ -28,14 +26,10 @@ pub(in crate::captures) fn open_settings(cx: &mut App) -> gpui::Result<()> {
         cx.activate(true);
         return Ok(());
     }
-    let mut options = crate::captures::notice::options("Atalhos de captura", 560., 356., cx);
+    let mut options = window_options("Atalhos de captura", 560., 356., cx);
     options.window_min_size = Some(size(px(520.), px(330.)));
-    if let Some(titlebar) = &mut options.titlebar {
-        titlebar.appears_transparent = true;
-        titlebar.traffic_light_position = Some(point(px(18.), px(18.)));
-    }
     let (handle, _) = gpui::open_window(options, cx, |window, cx| {
-        ThemeState::observe(window);
+        prepare_window("Atalhos de captura", window);
         cx.new(|cx| Settings::new(window, cx))
     })?;
     cx.global_mut::<Shortcuts>().window = Some(handle);
@@ -172,13 +166,12 @@ impl Settings {
                     .gap_3()
                     .child(text(TextRole::Label, label))
                     .child(
-                        Button::new(("record-shortcut", index))
+                        button(("record-shortcut", index))
                             .label(value)
                             .accessibility_label(label)
                             .outline()
                             .selected(recording)
                             .min_w(px(152.))
-                            .tab_index(0)
                             .on_click(cx.listener(move |view, _, window, cx| {
                                 view.recording = Some(index);
                                 view.modifiers = window.modifiers();
@@ -210,10 +203,9 @@ impl Settings {
             .py(spacing::S3)
             .bg(use_theme().sidebar.rgb())
             .child(
-                Button::new("keyboard-settings")
+                button("keyboard-settings")
                     .label("Ajustes de Teclado")
                     .outline()
-                    .tab_index(0)
                     .on_click(cx.listener(|view, _, _, cx| {
                         view.stop_recording(cx);
                         cx.open_url(
@@ -226,29 +218,26 @@ impl Settings {
                     .items_center()
                     .gap_2()
                     .child(
-                        Button::new("disable-shortcuts")
+                        button("disable-shortcuts")
                             .label("Desativar")
                             .ghost()
-                            .tab_index(0)
                             .on_click(
                                 cx.listener(|view, _, window, cx| view.apply(true, window, cx)),
                             ),
                     )
                     .child(
-                        Button::new("cancel-shortcuts")
+                        button("cancel-shortcuts")
                             .label("Cancelar")
                             .outline()
-                            .tab_index(0)
                             .on_click(cx.listener(|view, _, window, cx| {
                                 view.stop_recording(cx);
                                 window.remove_window();
                             })),
                     )
                     .child(
-                        Button::new("apply-shortcuts")
+                        button("apply-shortcuts")
                             .label("Aplicar")
                             .primary()
-                            .tab_index(0)
                             .on_click(
                                 cx.listener(|view, _, window, cx| view.apply(false, window, cx)),
                             ),
@@ -260,10 +249,10 @@ impl Settings {
 impl Render for Settings {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let theme = use_theme();
-        column()
+        window_frame(
+            column()
             .id("rsx-shortcuts")
             .size_full()
-            .pt(BAR_HEIGHT)
             .bg(theme.background.rgb())
             .text_color(theme.foreground.rgb())
             .text_size(BODY_SIZE)
@@ -309,6 +298,7 @@ impl Render for Settings {
             )
             .child(divider())
             .child(self.footer(cx))
+        )
     }
 }
 
