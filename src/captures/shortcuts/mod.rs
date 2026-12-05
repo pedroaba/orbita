@@ -68,6 +68,10 @@ pub(super) fn init(cx: &mut App) {
     cx.spawn(async move |cx| {
         while let Ok(id) = receiver.recv().await {
             cx.update(|cx| {
+                if crate::clipboard::handle_hotkey(id, cx) {
+                    return;
+                }
+
                 let active = cx
                     .global::<Shortcuts>()
                     .registration

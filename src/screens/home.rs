@@ -1,4 +1,4 @@
-use gpui::{Div, ParentElement, Styled, px};
+use gpui::{Div, ParentElement, Styled, prelude::*, px};
 
 use crate::{
     components::{IconName, TextRole, column, grid, icon, text},
@@ -75,7 +75,24 @@ pub(crate) fn home_screen(captures_enabled: bool) -> Div {
                             icon_name: IconName::Clipboard,
                             app_name: "ClipX",
                             app_description: "Reutilize textos, links e imagens copiadas.",
-                        }))
+                        })
+                            .id("open-clipx")
+                            .tab_index(0)
+                            .when(cfg!(target_os = "macos"), |card| card
+                                .cursor_pointer()
+                                .hover(|style| style.border_color(use_theme().focus.rgb()))
+                                .on_click(|_, _, cx| {
+                                    #[cfg(target_os = "macos")]
+                                    crate::clipboard::open(cx);
+
+                                    #[cfg(not(target_os = "macos"))]
+                                    let _ = cx;
+                                }))
+                            .child(text(TextRole::Metadata, if cfg!(target_os = "macos") {
+                                "Abrir pesquisa · ⌘⇧V"
+                            } else {
+                                "Disponível no macOS"
+                            }).mt(spacing::S1)))
                         .child(application_card_component(ApplicationCardComponentProps {
                             icon_name: IconName::Cloud,
                             app_name: "DriX",

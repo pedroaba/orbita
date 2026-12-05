@@ -22,6 +22,12 @@ mod sidebar;
 mod state;
 mod theme;
 
+#[cfg(target_os = "macos")]
+mod clipboard;
+
+#[cfg(target_os = "macos")]
+mod hotkeys;
+
 struct Orbita {
     route: RouteEnum,
     focus: FocusHandle,
@@ -66,14 +72,17 @@ impl Render for Orbita {
                 cx.notify();
             }
         });
+
         let on_application_change = cx.listener(|orbita, &(index, enabled), _, cx| {
             orbita.settings.set_application_enabled(index, enabled, cx);
             cx.notify();
         });
+
         let on_automatic_updates_change = cx.listener(|orbita, &enabled, _, cx| {
             orbita.settings.automatic_updates_enabled = enabled;
             cx.notify();
         });
+
         let on_login_startup_change = cx.listener(|orbita, &enabled, _, cx| {
             orbita.settings.set_login_startup(enabled);
             cx.notify();
@@ -83,6 +92,7 @@ impl Render for Orbita {
             ThemeEnum::Light => "background/light.svg",
             ThemeEnum::Dark => "background/dark.svg",
         };
+
         let content = column()
             .relative()
             .flex_1()
@@ -163,13 +173,16 @@ fn main() {
         }
         return;
     }
+
     #[cfg(target_os = "macos")]
     let _telemetry = captures::telemetry::init()
         .inspect_err(|error| {
             eprintln!("Os logs locais do RSX estão indisponíveis: {error}");
         })
         .ok();
+
     let app = gpui::application().with_assets(assets::AppAssets);
+
     #[cfg(target_os = "macos")]
     app.on_reopen(open_orbita);
     app.run(|cx: &mut App| {
@@ -192,6 +205,10 @@ fn main() {
             disabled: false,
             name: "Órbita".into(),
             items: vec![
+                #[cfg(target_os = "macos")]
+                MenuItem::action("Abrir ClipX", clipboard::OpenClipboard),
+                #[cfg(target_os = "macos")]
+                MenuItem::separator(),
                 MenuItem::action("Ocultar Órbita", Hide),
                 MenuItem::separator(),
                 #[cfg(target_os = "macos")]
@@ -199,8 +216,13 @@ fn main() {
                 MenuItem::action("Sair do Órbita", Quit),
             ],
         };
+
         #[cfg(target_os = "macos")]
         let menus = captures::menus::build(app_menu, cx);
+
+        #[cfg(target_os = "macos")]
+        clipboard::init(cx);
+
         #[cfg(not(target_os = "macos"))]
         let menus = vec![app_menu];
         cx.set_menus(menus);

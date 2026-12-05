@@ -13,6 +13,10 @@ dirs = "5"
 rust-embed = { version = "8.14.0", features = ["debug-embed"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
+core-graphics = { version = "0.25", features = ["elcapitan"] }
+regex = "1"
+rusqlite = { version = "0.43", features = ["bundled"] }
+sha2 = "0.10"
 opentelemetry = { version = "0.31", default-features = false, features = ["logs", "trace"] }
 opentelemetry_sdk = { version = "0.31", default-features = false, features = ["logs", "trace"] }
 opentelemetry-appender-tracing = { version = "0.31", default-features = false }
@@ -33,5 +37,5 @@ objc2-foundation = { version = "0.3", default-features = false, features = [
 objc2-app-kit = { version = "0.3", default-features = false, features = [
     "NSAccessibility", "NSApplication", "NSButton", "NSControl", "NSEvent", "NSResponder", "NSView", "NSWindow",
     "NSAlert", "NSImage", "NSMenu", "NSMenuItem", "NSPanel", "NSStatusBar", "NSStatusBarButton",
-    "NSStatusItem", "NSWorkspace", "NSPasteboard", "NSSavePanel", "NSColor", "NSColorSampler", "NSColorSpace", "block2", "objc2-uniform-type-identifiers",
+    "NSStatusItem", "NSWorkspace", "NSRunningApplication", "NSPasteboard", "NSPasteboardItem", "NSSavePanel", "NSColor", "NSColorSampler", "NSColorSpace", "block2", "objc2-uniform-type-identifiers", "libc",
 ] }

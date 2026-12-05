@@ -1,5 +1,7 @@
 //! Conversão de teclas e conflitos com atalhos do macOS adaptados do RSX. Consulte LICENSE-RSX.
 
+use std::rc::Rc;
+
 use global_hotkey::{
     GlobalHotKeyManager,
     hotkey::{Code, HotKey, Modifiers},
@@ -175,15 +177,17 @@ pub(super) fn system_conflict(hotkey: HotKey) -> Result<bool, String> {
 }
 
 pub(super) struct Registration {
-    manager: GlobalHotKeyManager,
+    manager: Rc<GlobalHotKeyManager>,
     active: Option<[HotKey; 2]>,
+    owned: Vec<HotKey>,
 }
 
 impl Registration {
     pub(super) fn new() -> Result<Self, String> {
         Ok(Self {
-            manager: GlobalHotKeyManager::new().map_err(|error| error.to_string())?,
+            manager: crate::hotkeys::manager()?,
             active: None,
+            owned: Vec::new(),
         })
     }
 
@@ -204,6 +208,7 @@ impl Registration {
             if let Err(error) = self.manager.register(key) {
                 for key in added {
                     let _ = self.manager.unregister(key);
+                    self.owned.retain(|owned| *owned != key);
                 }
                 return Err(format!(
                     "O atalho {} está em uso ou não pôde ser registrado: {error}",
@@ -211,6 +216,7 @@ impl Registration {
                 ));
             }
             added.push(key);
+            self.owned.push(key);
         }
         for key in previous.iter().filter(|key| !next.contains(key)) {
             if let Err(error) = self.manager.unregister(*key) {
@@ -221,6 +227,7 @@ impl Registration {
                     canonical(*key)
                 ));
             }
+            self.owned.retain(|owned| owned != key);
         }
         self.active = Some(next);
         Ok(())
@@ -228,6 +235,14 @@ impl Registration {
 
     pub(super) fn active(&self) -> Option<[HotKey; 2]> {
         self.active
+    }
+}
+
+impl Drop for Registration {
+    fn drop(&mut self) {
+        for key in self.owned.drain(..) {
+            let _ = self.manager.unregister(key);
+        }
     }
 }
 
