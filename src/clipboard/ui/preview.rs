@@ -1,13 +1,10 @@
 use std::{ops::Range, sync::LazyLock};
 
-use gpui::{Context, Div, HighlightStyle, SharedString, StyledText, TextAlign, prelude::*, px};
-use gpui::{
-    base::FocusableExt,
-    component::{
-        Icon, Sizable,
-        button::{Button, ButtonVariants},
-    },
+use gpui::component::{
+    Icon, Sizable,
+    button::{Button, ButtonVariants},
 };
+use gpui::{Context, Div, HighlightStyle, SharedString, StyledText, TextAlign, prelude::*, px};
 use regex::Regex;
 
 use crate::{
@@ -51,6 +48,7 @@ impl PreviewContent {
         } else {
             item.content.clone()
         };
+
         let highlights = if formatted && item.kind == "code" {
             syntax_highlights(
                 &content,
@@ -74,6 +72,7 @@ impl PreviewContent {
                 {
                     highlight_index += 1;
                 }
+
                 let line_highlights = highlights[highlight_index..]
                     .iter()
                     .take_while(|(range, _)| range.start < end)
@@ -83,12 +82,14 @@ impl PreviewContent {
                             .then(|| ((clipped.start - start)..(clipped.end - start), *style))
                     })
                     .collect();
+
                 PreviewLine {
                     content: line.to_owned().into(),
                     highlights: line_highlights,
                 }
             })
             .collect();
+
         Self {
             id: item.id,
             source: item.content.clone(),
@@ -101,6 +102,60 @@ impl PreviewContent {
 }
 
 impl ClipboardView {
+    fn render_line(
+        &self,
+        line_index: usize,
+        line: &PreviewLine,
+        is_code: bool,
+        gutter_width: gpui::Pixels,
+    ) -> Div {
+        let theme = use_theme();
+        row()
+            .w_full()
+            .flex_none()
+            .items_start()
+            .when(is_code, |row| {
+                row.child(
+                    text(TextRole::Monospace, (line_index + 1).to_string())
+                        .w(gutter_width)
+                        .flex_none()
+                        .pr(spacing::S3)
+                        .text_align(TextAlign::Right)
+                        .line_height(px(20.)),
+                )
+            })
+            .child(
+                column()
+                    .flex_1()
+                    .min_w_0()
+                    .min_h(px(20.))
+                    .pl(spacing::S0)
+                    .when(is_code, |column| {
+                        column.border_l_1().border_color(theme.border.rgb())
+                    })
+                    .child(
+                        gpui::div()
+                            .font_family(if cfg!(target_os = "macos") {
+                                "Menlo"
+                            } else if cfg!(target_os = "windows") {
+                                "Consolas"
+                            } else {
+                                "monospace"
+                            })
+                            .font_weight(gpui::FontWeight::NORMAL)
+                            .text_size(px(13.))
+                            .line_height(px(20.))
+                            .text_color(theme.foreground.rgb())
+                            .when(self.preview_wrap, |text| text.whitespace_normal())
+                            .when(!self.preview_wrap, |text| text.whitespace_nowrap())
+                            .child(
+                                StyledText::new(line.content.clone())
+                                    .with_highlights(line.highlights.clone()),
+                            ),
+                    ),
+            )
+    }
+
     pub(super) fn render_preview(&mut self, cx: &mut Context<Self>) -> Div {
         let theme = use_theme();
         let panel = column()
@@ -156,52 +211,7 @@ impl ClipboardView {
             .lines
             .iter()
             .enumerate()
-            .map(|(index, line)| {
-                row()
-                    .w_full()
-                    .flex_none()
-                    .items_start()
-                    .when(is_code, |row| {
-                        row.child(
-                            text(TextRole::Monospace, (index + 1).to_string())
-                                .w(gutter_width)
-                                .flex_none()
-                                .pr(spacing::S3)
-                                .text_align(TextAlign::Right)
-                                .line_height(px(20.)),
-                        )
-                    })
-                    .child(
-                        column()
-                            .flex_1()
-                            .min_w_0()
-                            .min_h(px(20.))
-                            .pl(spacing::S0)
-                            .when(is_code, |column| {
-                                column.border_l_1().border_color(theme.border.rgb())
-                            })
-                            .child(
-                                gpui::div()
-                                    .font_family(if cfg!(target_os = "macos") {
-                                        "Menlo"
-                                    } else if cfg!(target_os = "windows") {
-                                        "Consolas"
-                                    } else {
-                                        "monospace"
-                                    })
-                                    .font_weight(gpui::FontWeight::NORMAL)
-                                    .text_size(px(13.))
-                                    .line_height(px(20.))
-                                    .text_color(theme.foreground.rgb())
-                                    .when(self.preview_wrap, |text| text.whitespace_normal())
-                                    .when(!self.preview_wrap, |text| text.whitespace_nowrap())
-                                    .child(
-                                        StyledText::new(line.content.clone())
-                                            .with_highlights(line.highlights.clone()),
-                                    ),
-                            ),
-                    )
-            })
+            .map(|(index, line)| self.render_line(index, line, is_code, gutter_width))
             .collect::<Vec<_>>();
 
         panel
