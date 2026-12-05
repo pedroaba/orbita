@@ -37,8 +37,8 @@ impl Editor {
             .spawn(cx, async move |cx| {
                 #[cfg(target_os = "macos")]
                 let trace = {
-                    let _operation = crate::captures::telemetry::Operation::start("export.png");
-                    crate::captures::telemetry::current_context()
+                    let _operation = crate::telemetry::Operation::start("export.png");
+                    crate::telemetry::current_context()
                 };
                 let result = async {
                     let path = match chooser {
@@ -56,7 +56,7 @@ impl Editor {
                             let _parent = worker_trace.attach();
                             #[cfg(target_os = "macos")]
                             let _operation =
-                                crate::captures::telemetry::Operation::start("export.render");
+                                crate::telemetry::Operation::start("export.render");
                             let bytes = png::render(&original, &annotations)?;
                             match path {
                                 Some(path) => {
@@ -72,7 +72,7 @@ impl Editor {
                 #[cfg(target_os = "macos")]
                 let _parent = trace.attach();
                 #[cfg(target_os = "macos")]
-                let _operation = crate::captures::telemetry::Operation::start("export.finish");
+                let _operation = crate::telemetry::Operation::start("export.finish");
                 let _ = cx.update(|_, cx| {
                     view.update(cx, |editor, cx| {
                         editor.busy = false;
@@ -92,7 +92,7 @@ impl Editor {
                             }
                             Err(error) => {
                                 #[cfg(target_os = "macos")]
-                                crate::captures::telemetry::error("Exportação do RSX", &error);
+                                crate::telemetry::error("Exportação do RSX", &error);
                                 editor.error(error);
                             }
                         }

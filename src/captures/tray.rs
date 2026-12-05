@@ -158,11 +158,7 @@ pub(super) fn init(cx: &mut App) {
                         );
                     }
                 }
-                Command::Logs => {
-                    if let Err(error) = super::logs_window::open(cx) {
-                        workflow::alert("Não foi possível abrir os logs", &error.to_string(), cx);
-                    }
-                }
+                Command::Logs => crate::telemetry::open(cx),
                 Command::Orbita => crate::open_orbita(cx),
                 Command::Quit => super::quit(cx),
             });

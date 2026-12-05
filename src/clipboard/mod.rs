@@ -73,5 +73,8 @@ fn send(event: event::ClipboardEvent, cx: &mut App) -> Result<(), String> {
     cx.global::<Clipboard>()
         .sender
         .try_send(event)
-        .map_err(|_| "O histórico está ocupado ou indisponível. Tente novamente.".to_owned())
+        .map_err(|_| {
+            crate::telemetry::error("clipboard.queue", "queue_unavailable");
+            "O histórico está ocupado ou indisponível. Tente novamente.".to_owned()
+        })
 }

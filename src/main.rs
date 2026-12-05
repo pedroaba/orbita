@@ -28,6 +28,9 @@ mod clipboard;
 #[cfg(target_os = "macos")]
 mod hotkeys;
 
+#[cfg(target_os = "macos")]
+mod telemetry;
+
 struct Orbita {
     route: RouteEnum,
     focus: FocusHandle,
@@ -175,9 +178,9 @@ fn main() {
     }
 
     #[cfg(target_os = "macos")]
-    let _telemetry = captures::telemetry::init()
+    let _telemetry = telemetry::init()
         .inspect_err(|error| {
-            eprintln!("Os logs locais do RSX estão indisponíveis: {error}");
+            eprintln!("Os logs locais do Órbita estão indisponíveis: {error}");
         })
         .ok();
 
@@ -189,6 +192,8 @@ fn main() {
         gpui::init(cx);
         ThemeState::init(cx);
         kit_theme::init(cx);
+        #[cfg(target_os = "macos")]
+        telemetry::init_ui(cx);
         captures::init(cx);
         cx.on_action(|_: &Quit, cx| captures::quit(cx));
         cx.on_action(|_: &Hide, cx| cx.hide());
@@ -207,6 +212,8 @@ fn main() {
             items: vec![
                 #[cfg(target_os = "macos")]
                 MenuItem::action("Abrir ClipX", clipboard::OpenClipboard),
+                #[cfg(target_os = "macos")]
+                MenuItem::action("Ver logs do Órbita…", telemetry::OpenLogs),
                 #[cfg(target_os = "macos")]
                 MenuItem::separator(),
                 MenuItem::action("Ocultar Órbita", Hide),

@@ -33,6 +33,7 @@ pub(super) fn init(cx: &mut App) {
     match result {
         Ok(registration) => cx.set_global(registration),
         Err(error) => {
+            crate::telemetry::error("clipboard.hotkey", "registration_failed");
             eprintln!("Atalho do ClipX indisponível: {error}");
             cx.global_mut::<ClipboardHistory>().shortcut_error =
                 Some("O atalho ⌘⇧V está indisponível. Abra o ClipX pelo Início do Órbita.".into());

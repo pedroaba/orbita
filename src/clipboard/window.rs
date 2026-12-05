@@ -70,6 +70,7 @@ pub(crate) fn open(cx: &mut App) {
             cx.activate(true);
         }
         Err(error) => {
+            crate::telemetry::error("clipboard.window", "open_failed");
             eprintln!("Não foi possível abrir o ClipX: {error}");
             cx.global_mut::<ClipboardHistory>().error =
                 Some("Não foi possível abrir o ClipX.".into());

@@ -9,10 +9,7 @@ use super::{
     workflow,
 };
 
-actions!(
-    rsx_menu,
-    [Screen, Region, Window, Shortcuts, Permission, Logs]
-);
+actions!(rsx_menu, [Screen, Region, Window, Shortcuts, Permission]);
 
 pub(crate) fn build(mut app_menu: Menu, cx: &mut App) -> Vec<Menu> {
     cx.on_action(|_: &Screen, cx| workflow::start(CaptureMode::Screen, cx));
@@ -24,11 +21,6 @@ pub(crate) fn build(mut app_menu: Menu, cx: &mut App) -> Vec<Menu> {
             workflow::alert("Não foi possível abrir os atalhos", &error.to_string(), cx);
         }
     });
-    cx.on_action(|_: &Logs, cx| {
-        if let Err(error) = super::logs_window::open(cx) {
-            workflow::alert("Não foi possível abrir os logs", &error.to_string(), cx);
-        }
-    });
     cx.bind_keys([KeyBinding::new("cmd-,", Shortcuts, None)]);
 
     app_menu.items.splice(
@@ -36,7 +28,6 @@ pub(crate) fn build(mut app_menu: Menu, cx: &mut App) -> Vec<Menu> {
         [
             MenuItem::action("Atalhos do RSX…", Shortcuts),
             MenuItem::action("Permissão de captura…", Permission),
-            MenuItem::action("Ver logs do RSX…", Logs),
             MenuItem::separator(),
         ],
     );

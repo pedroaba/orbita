@@ -27,7 +27,26 @@ use crate::{
 struct LogsWindow(AnyWindowHandle);
 impl Global for LogsWindow {}
 
-pub(super) fn open(cx: &mut App) -> gpui::Result<()> {
+gpui::actions!(telemetry, [OpenLogs]);
+
+pub(crate) fn open(cx: &mut App) {
+    // Menu actions can run while the active window is already borrowed. Defer
+    // before updating its handle so reopening does not create a second window.
+    cx.defer(|cx| {
+        if let Err(error) = open_window(cx) {
+            super::error("Logs do Órbita", &error.to_string());
+            if let Err(notice_error) = crate::components::show_notice(
+                "Não foi possível abrir os logs",
+                error.to_string(),
+                cx,
+            ) {
+                eprintln!("Não foi possível abrir o aviso dos logs: {notice_error}");
+            }
+        }
+    });
+}
+
+fn open_window(cx: &mut App) -> gpui::Result<()> {
     if let Some(handle) = cx.try_global::<LogsWindow>().map(|state| state.0)
         && handle
             .update(cx, |_, window, _| window.activate_window())
@@ -36,10 +55,10 @@ pub(super) fn open(cx: &mut App) -> gpui::Result<()> {
         cx.activate(true);
         return Ok(());
     }
-    let mut options = window_options("Logs do RSX", 940., 688., cx);
+    let mut options = window_options("Logs do Órbita", 940., 688., cx);
     options.window_min_size = Some(size(px(720.), px(480.)));
     let (handle, _) = gpui::open_window(options, cx, |window, cx| {
-        prepare_window("Logs do RSX", window);
+        prepare_window("Logs do Órbita", window);
         cx.new(|cx| LogsView::new(window, cx))
     })?;
     cx.set_global(LogsWindow(handle));
@@ -167,7 +186,7 @@ impl LogsView {
         let entity = cx.entity().downgrade();
         let theme = use_theme();
         uniform_list(
-            "rsx-log-entries",
+            "orbita-log-entries",
             self.matches.len(),
             move |range, _, cx| {
                 let Some(view) = entity.upgrade() else {
@@ -244,7 +263,7 @@ impl LogsView {
     fn list_panel(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let theme = use_theme();
         column()
-            .id("rsx-logs-list")
+            .id("orbita-logs-list")
             .track_focus(&self.list_focus)
             .tab_index(0)
             .on_key_down(cx.listener(|view, event: &gpui::KeyDownEvent, _, cx| {

@@ -8,10 +8,6 @@ mod document;
 mod editor;
 mod geometry;
 #[cfg(target_os = "macos")]
-mod logs;
-#[cfg(target_os = "macos")]
-mod logs_window;
-#[cfg(target_os = "macos")]
 pub(crate) mod menus;
 #[cfg(target_os = "macos")]
 mod notice;
@@ -26,8 +22,6 @@ mod png;
 mod preferences;
 #[cfg(target_os = "macos")]
 mod shortcuts;
-#[cfg(target_os = "macos")]
-pub(crate) mod telemetry;
 #[cfg(target_os = "macos")]
 mod termination;
 #[cfg(target_os = "macos")]

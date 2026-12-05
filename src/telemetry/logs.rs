@@ -1,4 +1,4 @@
-//! Leitura limitada de logs locais, adaptada do RSX. Consulte LICENSE-RSX.
+//! Leitura limitada de logs locais, adaptada do RSX. Consulte ../captures/LICENSE-RSX.
 use serde_json::Value;
 use std::{
     fs,
@@ -115,11 +115,12 @@ pub struct Snapshot {
 pub fn directories() -> io::Result<Vec<PathBuf>> {
     let home = std::env::var_os("HOME")
         .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "Pasta pessoal indisponível."))?;
-    Ok(vec![PathBuf::from(home).join("Library/Logs/Orbita/RSX")])
+    let root = PathBuf::from(home).join("Library/Logs/Orbita");
+    Ok(vec![root.join("Telemetry"), root.join("RSX")])
 }
 
 fn telemetry_name(name: &str) -> bool {
-    (name.starts_with("rsx-") || name.starts_with("rxs-"))
+    (name.starts_with("orbita-") || name.starts_with("rsx-") || name.starts_with("rxs-"))
         && (name.ends_with(".jsonl") || (1..=3).any(|i| name.ends_with(&format!(".jsonl.{i}"))))
 }
 
@@ -238,6 +239,58 @@ pub fn load(directories: &[PathBuf]) -> Snapshot {
 mod tests {
     use super::*;
     use serde_json::json;
+    #[test]
+    fn reads_global_and_legacy_directories_together() {
+        let dir = tempfile::tempdir().unwrap();
+        let current = dir.path().join("Telemetry");
+        let legacy = dir.path().join("RSX");
+        fs::create_dir(&current).unwrap();
+        fs::create_dir(&legacy).unwrap();
+        let record = |n: u128| {
+            json!({"kind":"log", "timestamp_unix_ns":n.to_string(), "body":"test"}).to_string()
+                + "\n"
+        };
+        fs::write(current.join("orbita-new.jsonl"), record(30)).unwrap();
+        fs::write(legacy.join("rsx-old.jsonl"), record(20)).unwrap();
+        fs::write(legacy.join("rxs-old.jsonl.1"), record(10)).unwrap();
+        let snapshot = load(&[current, legacy]);
+        assert_eq!(
+            snapshot
+                .entries
+                .iter()
+                .map(|e| e.timestamp_ns)
+                .collect::<Vec<_>>(),
+            [30, 20, 10]
+        );
+        assert!(snapshot.issues.is_empty());
+    }
+
+    #[test]
+    fn limits_combined_history_across_global_and_legacy_directories() {
+        let dir = tempfile::tempdir().unwrap();
+        let paths = [dir.path().join("Telemetry"), dir.path().join("RSX")];
+        for (index, path) in paths.iter().enumerate() {
+            fs::create_dir(path).unwrap();
+            let records = (index * 600..(index + 1) * 600)
+                .map(|n| {
+                    json!({"kind":"log", "timestamp_unix_ns":n.to_string()}).to_string() + "\n"
+                })
+                .collect::<String>();
+            let name = if index == 0 {
+                "orbita-new.jsonl"
+            } else {
+                "rsx-old.jsonl"
+            };
+            fs::write(path.join(name), records).unwrap();
+        }
+        let snapshot = load(&paths);
+        assert!(snapshot.limited);
+        assert_eq!(snapshot.entries.len(), MAX_ENTRIES);
+        assert_eq!(snapshot.entries.first().unwrap().timestamp_ns, 1199);
+        assert_eq!(snapshot.entries.last().unwrap().timestamp_ns, 200);
+        assert!(snapshot.issues.is_empty());
+    }
+
     #[test]
     fn large_files_read_only_a_complete_recent_tail() {
         let dir = tempfile::tempdir().unwrap();

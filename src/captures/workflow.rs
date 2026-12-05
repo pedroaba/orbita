@@ -5,11 +5,13 @@ use objc2::rc::Retained;
 use objc2_app_kit::{NSView, NSWindow};
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 
+use crate::telemetry;
+
 use super::{
     capture::{self, CaptureMode},
     clipboard,
     editor::Capture,
-    permission, telemetry, tray,
+    permission, tray,
 };
 
 #[derive(Default)]
