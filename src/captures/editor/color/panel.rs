@@ -1,11 +1,6 @@
 use gpui::{
     ClipboardItem, Context, Window,
-    component::{
-        Selectable, Sizable,
-        button::{Button, ButtonVariants},
-        input::Input,
-        slider::Slider,
-    },
+    component::{Selectable, button::ButtonVariants, slider::Slider},
     div,
     prelude::*,
     px,
@@ -17,7 +12,7 @@ use super::{
 };
 use crate::{
     captures::color_math,
-    components::{TextRole, column, grid, row, text},
+    components::{InputStyle, TextRole, column, grid, input, row, small_button, text},
     state::use_theme,
     theme::{RgbExt, spacing},
 };
@@ -43,13 +38,11 @@ impl Render for Picker {
                 row()
                     .items_center()
                     .gap_1()
-                    .child(Input::new(&self.hex).small().w(px(104.)))
+                    .child(input(&self.hex, InputStyle::Compact).w(px(104.)))
                     .child(
-                        Button::new("copy-color-hex")
+                        small_button("copy-color-hex")
                             .label("Copiar HEX")
                             .ghost()
-                            .small()
-                            .tab_index(0)
                             .on_click(cx.listener(|picker, _, _, cx| {
                                 cx.write_to_clipboard(ClipboardItem::new_string(format!(
                                     "#{}",
@@ -61,11 +54,9 @@ impl Render for Picker {
                     )
                     .when(cfg!(target_os = "macos"), |row| {
                         row.child(
-                            Button::new("sample-color")
+                            small_button("sample-color")
                                 .label("Conta-gotas")
                                 .ghost()
-                                .small()
-                                .tab_index(0)
                                 .on_click(cx.listener(|_, _, window, cx| {
                                     cx.emit(ColorEvent::Open(false));
                                     super::sample(cx.entity().downgrade(), window, cx);
@@ -78,12 +69,10 @@ impl Render for Picker {
                     .gap_1()
                     .children([(Mode::Hsb, "HSB"), (Mode::Rgb, "RGB")].into_iter().map(
                         |(mode, label)| {
-                            Button::new(label)
+                            small_button(label)
                                 .label(label)
                                 .secondary()
-                                .small()
                                 .selected(mode == self.mode)
-                                .tab_index(0)
                                 .on_click(cx.listener(move |picker, _, window, cx| {
                                     picker.change_mode(mode, window, cx)
                                 }))
@@ -100,7 +89,11 @@ impl Render for Picker {
                             .flex_1()
                             .accessibility_label(label),
                     )
-                    .child(Input::new(&self.inputs[i]).small().w(px(54.)).flex_none())
+                    .child(
+                        input(&self.inputs[i], InputStyle::Compact)
+                            .w(px(54.))
+                            .flex_none(),
+                    )
             }))
             .children(
                 feedback.map(|message| {
@@ -113,11 +106,9 @@ impl Render for Picker {
                     .items_center()
                     .child(text(TextRole::Label, "Minha coleção"))
                     .child(
-                        Button::new("add-color")
+                        small_button("add-color")
                             .ghost()
-                            .small()
                             .label("+")
-                            .tab_index(0)
                             .accessibility_label("Salvar cor na coleção")
                             .on_click(cx.listener(|picker, _, _, cx| {
                                 picker.message =
@@ -138,10 +129,8 @@ impl Render for Picker {
                         grid(5)
                             .gap_1()
                             .children(colors.iter().copied().enumerate().map(|(index, color)| {
-                                Button::new(("saved-color", index))
+                                small_button(("saved-color", index))
                                     .ghost()
-                                    .small()
-                                    .tab_index(0)
                                     .accessibility_label(format!(
                                         "Selecionar #{}",
                                         color_math::hex(color, true)

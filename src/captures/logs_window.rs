@@ -5,7 +5,7 @@ use gpui::{
         Disableable, Selectable, Sizable,
         button::{Button, ButtonVariants},
         h_resizable,
-        input::{Input, InputEvent, InputState},
+        input::{InputEvent, InputState},
         resizable_panel,
         text::TextView,
     },
@@ -19,7 +19,7 @@ use super::{
     notice,
 };
 use crate::{
-    components::{TextRole, column, row, text},
+    components::{InputStyle, TextRole, column, input, row, text},
     state::use_theme,
     theme::{RgbExt, spacing},
 };
@@ -354,7 +354,7 @@ impl Render for LogsView {
                 row()
                     .gap_2()
                     .items_center()
-                    .child(Input::new(&self.search).flex_1())
+                    .child(input(&self.search, InputStyle::Default).flex_1())
                     .child(
                         Button::new("logs-search")
                             .label("Buscar")

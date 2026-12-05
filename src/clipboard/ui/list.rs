@@ -1,7 +1,7 @@
 use gpui::{Context, Div, prelude::*, px, uniform_list};
 
 use crate::{
-    components::{IconName, TextRole, column, icon, row, text},
+    components::{IconName, TextRole, badge, column, icon, row, text},
     state::use_theme,
     theme::{RgbExt, spacing},
 };
@@ -119,20 +119,14 @@ impl ClipboardView {
             .whitespace_normal()
             .line_clamp(2);
 
-        let type_badge = text(TextRole::Metadata, item.kind_label())
-            .flex_none()
-            .px(spacing::S2)
-            .py(spacing::S0_5)
-            .rounded(spacing::S1)
-            .bg(theme.hover.rgb())
-            .text_color(
-                if selected {
-                    theme.accent
-                } else {
-                    theme.muted_foreground
-                }
-                .rgb(),
-            );
+        let type_badge = badge(item.kind_label().to_owned()).flex_none().text_color(
+            if selected {
+                theme.accent
+            } else {
+                theme.muted_foreground
+            }
+            .rgb(),
+        );
 
         let character_count = text(
             TextRole::Metadata,

@@ -65,15 +65,19 @@ pub(crate) fn text(role: TextRole, content: impl Into<SharedString>) -> Div {
         .text_color(color.rgb());
 
     let element = match role {
-        Monospace => element.font_family(if cfg!(target_os = "macos") {
-            "Menlo"
-        } else if cfg!(target_os = "windows") {
-            "Consolas"
-        } else {
-            "monospace"
-        }),
+        Monospace => element.font_family(monospace_font()),
         _ => element,
     };
 
     element.child(content.into())
+}
+
+pub(super) fn monospace_font() -> &'static str {
+    if cfg!(target_os = "macos") {
+        "Menlo"
+    } else if cfg!(target_os = "windows") {
+        "Consolas"
+    } else {
+        "monospace"
+    }
 }

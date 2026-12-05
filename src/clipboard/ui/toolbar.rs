@@ -1,15 +1,8 @@
+use gpui::component::{Disableable, button::ButtonVariants};
 use gpui::{Context, Div, prelude::*, px};
-use gpui::{
-    base::FocusableExt,
-    component::{
-        Disableable, Sizable,
-        button::{Button, ButtonVariants},
-        input::Input,
-    },
-};
 
 use crate::{
-    components::{IconName, TextRole, icon, row, text},
+    components::{IconName, InputStyle, TextRole, icon, input, row, small_button, text},
     state::use_theme,
     theme::{RgbExt, spacing},
 };
@@ -35,15 +28,7 @@ impl ClipboardView {
                     .pr(spacing::S1)
                     .text_color(theme.muted_foreground.rgb()),
             )
-            .child(
-                Input::new(&self.search)
-                    .id("clipx-search")
-                    .cleanable(true)
-                    .border_0()
-                    .focus_bordered(false)
-                    .focus_ring(false)
-                    .bg(theme.background.rgb()),
-            )
+            .child(input(&self.search, InputStyle::Search).id("clipx-search"))
     }
 
     pub(super) fn render_feedback(&self, cx: &mut Context<Self>) -> Div {
@@ -76,11 +61,9 @@ impl ClipboardView {
             }))
             .when(has_error, |row| {
                 row.child(
-                    Button::new("retry-clipx")
+                    small_button("retry-clipx")
                         .ghost()
-                        .small()
                         .label("Tentar novamente")
-                        .tab_index(0)
                         .on_click(
                             cx.listener(|view, _, _, cx| view.command(ClipboardEvent::Reload, cx)),
                         ),
@@ -91,11 +74,9 @@ impl ClipboardView {
                     row.child(text(TextRole::Body, "Item excluído.").flex_1())
                 })
                 .child(
-                    Button::new("undo-clipx-delete")
+                    small_button("undo-clipx-delete")
                         .ghost()
-                        .small()
                         .label("Desfazer exclusão")
-                        .tab_index(0)
                         .on_click(cx.listener(|view, _, _, cx| view.undo_delete(cx))),
                 )
             })
@@ -118,48 +99,40 @@ impl ClipboardView {
             .border_color(theme.border.rgb())
             .child(text(TextRole::Metadata, "↑ ↓ selecionar · Esc fechar").flex_1())
             .child(
-                Button::new("pin-clipx")
+                small_button("pin-clipx")
                     .ghost()
-                    .small()
                     .label(if pinned { "Desafixar" } else { "Fixar" })
                     .disabled(disabled)
                     .tooltip("Fixar ou desafixar · ⌘P")
-                    .tab_index(0)
                     .on_click(cx.listener(|view, _, _, cx| view.toggle_pin(cx))),
             )
             .child(
-                Button::new("delete-clipx")
+                small_button("delete-clipx")
                     .ghost()
-                    .small()
                     .label("Excluir")
                     .disabled(disabled)
                     .tooltip("Excluir item · ⌘D")
-                    .tab_index(0)
                     .on_click(cx.listener(|view, _, _, cx| view.delete(cx))),
             )
             .when(can_paste, |row| {
                 row.child(
-                    Button::new("copy-only-clipx")
+                    small_button("copy-only-clipx")
                         .secondary()
-                        .small()
                         .label("Copiar")
                         .disabled(disabled)
                         .tooltip("Copiar apenas · ⌘Enter")
-                        .tab_index(0)
                         .on_click(cx.listener(|view, _, window, cx| view.copy(false, window, cx))),
                 )
             })
             .child(
-                Button::new("copy-clipx")
+                small_button("copy-clipx")
                     .primary()
-                    .small()
                     .label(if can_paste {
                         "Copiar e colar  ↵"
                     } else {
                         "Copiar  ↵"
                     })
                     .disabled(disabled)
-                    .tab_index(0)
                     .on_click(
                         cx.listener(move |view, _, window, cx| view.copy(can_paste, window, cx)),
                     ),

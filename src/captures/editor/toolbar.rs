@@ -1,7 +1,7 @@
 use gpui::{
     Context, Div, ParentElement, Styled,
     component::{
-        Disableable, Selectable, Sizable,
+        Disableable, Selectable,
         button::{Button, ButtonVariants},
     },
     px,
@@ -10,7 +10,7 @@ use gpui::{
 use super::{Editor, Zoom};
 use crate::{
     captures::document::Tool,
-    components::{IconName, TextRole, icon, row, text},
+    components::{IconName, TextRole, icon, row, small_button, text},
     state::use_theme,
     theme::{BAR_HEIGHT, CONTROL_RADIUS, RgbExt, spacing},
 };
@@ -172,9 +172,5 @@ fn toolbar_group() -> Div {
 }
 
 pub(super) fn button(label: &'static str) -> Button {
-    Button::new(label)
-        .label(label)
-        .small()
-        .rounded(CONTROL_RADIUS)
-        .tab_index(0)
+    small_button(label).label(label).rounded(CONTROL_RADIUS)
 }
