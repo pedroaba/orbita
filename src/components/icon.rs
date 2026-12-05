@@ -12,6 +12,9 @@ pub(crate) enum IconName {
     Clipboard,
     Cloud,
     Search,
+    Code,
+    Document,
+    Pin,
 }
 
 impl IconName {
@@ -25,6 +28,9 @@ impl IconName {
             Self::Clipboard => "clipboard.svg",
             Self::Cloud => "cloud.svg",
             Self::Search => "search.svg",
+            Self::Code => "code.svg",
+            Self::Document => "document.svg",
+            Self::Pin => "pin.svg",
         }
     }
 }
