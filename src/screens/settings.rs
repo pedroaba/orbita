@@ -94,6 +94,39 @@ impl SettingsState {
     }
 }
 
+pub(crate) fn apps_screen(
+    settings: &SettingsState,
+    window: &Window,
+    on_application_change: impl Fn(usize, bool, &mut Window, &mut App) + 'static,
+) -> Div {
+    let theme = use_theme();
+    column()
+        .flex_1()
+        .px(spacing::S10)
+        .pt(spacing::S9)
+        .gap(spacing::S8)
+        .child(
+            column()
+                .gap(spacing::S2_5)
+                .child(text(TextRole::PageTitle, "Apps"))
+                .child(text(
+                    TextRole::PageSubtitle,
+                    "Ative ou desative os apps integrados ao Órbita.",
+                )),
+        )
+        .child(
+            column()
+                .gap(spacing::S4)
+                .child(text(TextRole::SectionTitle, "Aplicativos"))
+                .child(application_list(settings, window, on_application_change))
+                .children(
+                    settings.application_error.clone().map(|error| {
+                        text(TextRole::SmallLabel, error).text_color(theme.error.rgb())
+                    }),
+                ),
+        )
+}
+
 pub(crate) fn settings_screen(
     settings: &SettingsState,
     window: &Window,

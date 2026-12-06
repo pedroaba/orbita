@@ -19,9 +19,7 @@ mod permission;
 #[cfg(target_os = "macos")]
 mod permission_policy;
 mod png;
-mod preferences;
-#[cfg(target_os = "macos")]
-mod shortcuts;
+pub(crate) mod preferences;
 #[cfg(target_os = "macos")]
 mod termination;
 #[cfg(target_os = "macos")]
@@ -33,6 +31,11 @@ use gpui::{
     AnyWindowHandle, App, AppContext as _, Bounds, Global, WeakEntity, WindowBounds, WindowOptions,
     point, px, size,
 };
+
+#[cfg(target_os = "macos")]
+pub(crate) use capture::CaptureMode;
+#[cfg(target_os = "macos")]
+pub(crate) use workflow::start as start_capture;
 
 use self::editor::{Capture, Editor};
 use crate::theme::window_tokens;
@@ -59,7 +62,7 @@ pub(crate) fn set_enabled(enabled: bool, cx: &mut App) -> Result<(), String> {
     cx.set_global(CapturesEnabled(enabled));
     #[cfg(target_os = "macos")]
     {
-        shortcuts::set_enabled(enabled, cx);
+        crate::shortcuts::set_enabled(enabled, cx);
         if !enabled {
             workflow::discard_result(cx);
         }
@@ -84,7 +87,6 @@ pub(crate) fn init(cx: &mut App) {
     {
         termination::install();
         workflow::init(cx);
-        shortcuts::init(cx);
         permission::init(cx);
         tray::init(cx);
         cx.on_window_closed(|cx, id| {

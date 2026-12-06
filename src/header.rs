@@ -37,11 +37,13 @@ fn route_label_component(route: RouteEnum) -> Div {
 
     let route_text = match route {
         RouteEnum::Home => "Início",
+        RouteEnum::Apps => "Apps",
         RouteEnum::Settings => "Configurações",
     };
 
     let route_icon = match route {
         RouteEnum::Home => icon(IconName::Home),
+        RouteEnum::Apps => icon(IconName::Apps),
         RouteEnum::Settings => icon(IconName::Settings),
     };
 

@@ -29,6 +29,9 @@ mod clipboard;
 mod hotkeys;
 
 #[cfg(target_os = "macos")]
+mod shortcuts;
+
+#[cfg(target_os = "macos")]
 mod telemetry;
 
 struct Orbita {
@@ -109,6 +112,13 @@ impl Render for Orbita {
             )
             .child(match self.route {
                 RouteEnum::Home => screens::home_screen(self.settings.captures_enabled()),
+                RouteEnum::Apps => screens::apps_screen(
+                    &self.settings,
+                    window,
+                    move |index, enabled, window, cx| {
+                        on_application_change(&(index, enabled), window, cx);
+                    },
+                ),
                 RouteEnum::Settings => screens::settings_screen(
                     &self.settings,
                     window,
@@ -136,7 +146,11 @@ impl Render for Orbita {
             .bg(theme.background.rgb())
             .text_color(theme.foreground.rgb())
             .text_size(theme::BODY_SIZE)
-            .child(sidebar::sidebar_component(self.route, on_navigate))
+            .child(sidebar::sidebar_component(
+                self.route,
+                window.scale_factor(),
+                on_navigate,
+            ))
             .child(main)
     }
 }
@@ -195,6 +209,8 @@ fn main() {
         #[cfg(target_os = "macos")]
         telemetry::init_ui(cx);
         captures::init(cx);
+        #[cfg(target_os = "macos")]
+        shortcuts::init(cx);
         cx.on_action(|_: &Quit, cx| captures::quit(cx));
         cx.on_action(|_: &Hide, cx| cx.hide());
 

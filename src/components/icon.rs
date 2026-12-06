@@ -5,6 +5,7 @@ use crate::theme::icon_tokens;
 #[derive(Debug, Copy, Clone)]
 pub(crate) enum IconName {
     Home,
+    Apps,
     Settings,
     Sun,
     Moon,
@@ -21,6 +22,7 @@ impl IconName {
     pub(crate) fn path(&self) -> &'static str {
         match self {
             Self::Home => "home.svg",
+            Self::Apps => "apps.svg",
             Self::Settings => "settings.svg",
             Self::Moon => "weather_moon.svg",
             Self::Sun => "weather_sunny.svg",

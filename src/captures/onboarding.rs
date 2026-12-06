@@ -1,6 +1,7 @@
+use crate::shortcuts;
 use gpui::{App, Context, Window, component::button::ButtonVariants, prelude::*};
 
-use super::{preferences, shortcuts, workflow};
+use super::{preferences, workflow};
 use crate::{
     components::{
         TextRole, button, column, prepare_window, row, text, window_frame, window_options,

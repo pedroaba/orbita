@@ -1,10 +1,10 @@
 use std::{fs, io, io::Write, path::PathBuf};
 
-pub(super) fn read(name: &str) -> io::Result<String> {
+pub(crate) fn read(name: &str) -> io::Result<String> {
     fs::read_to_string(path(name)?)
 }
 
-pub(super) fn write(name: &str, value: &str) -> io::Result<()> {
+pub(crate) fn write(name: &str, value: &str) -> io::Result<()> {
     let path = path(name)?;
     let directory = path.parent().ok_or(io::ErrorKind::NotFound)?;
     fs::create_dir_all(directory)?;

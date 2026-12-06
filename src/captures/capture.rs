@@ -59,7 +59,7 @@ impl Storage {
 }
 
 #[derive(Clone, Copy, Debug)]
-pub(super) enum CaptureMode {
+pub(crate) enum CaptureMode {
     Screen,
     Region,
     Window,

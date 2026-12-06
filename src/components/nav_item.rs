@@ -17,6 +17,7 @@ pub(crate) fn nav_item(
 
     let id = match route {
         RouteEnum::Home => "nav-home",
+        RouteEnum::Apps => "nav-apps",
         RouteEnum::Settings => "nav-settings",
     };
 
@@ -45,7 +46,6 @@ pub(crate) fn nav_item(
         .border_2()
         .border_color(transparent_black())
         .hover(|style| style.bg(theme.hover.rgb()))
-        .focus(|style| style.border_color(theme.focus.rgb()))
         .on_click(on_click)
         .when(active, |item| {
             let active_label = div()

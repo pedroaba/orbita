@@ -1,3 +1,4 @@
+use crate::shortcuts;
 use gpui::{App, Global};
 use objc2::{AnyThread, DefinedClass};
 use objc2::{
@@ -6,7 +7,7 @@ use objc2::{
 use objc2_app_kit::{NSImage, NSMenu, NSMenuItem, NSStatusBar, NSStatusItem};
 use objc2_foundation::{NSData, NSObject, NSString};
 
-use super::{capture::CaptureMode, permission, shortcuts, workflow};
+use super::{capture::CaptureMode, permission, workflow};
 
 #[derive(Clone, Copy)]
 enum Command {

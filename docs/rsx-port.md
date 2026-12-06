@@ -8,7 +8,7 @@ A referência local é o commit `27393c4195247f8c215b590eeaba09b2732ae3f8` de `.
 | `src/capture.rs` e `src/macos/capture.rs` | `src/captures/capture.rs`. Seletores do macOS, pasta temporária privada, exclusão mútua, limpeza e distinção entre captura concluída, cancelamento e erro. |
 | `src/document.rs`, `src/macos/editor.rs` e `src/macos/render.rs` | `src/captures/document.rs`, `geometry.rs`, `editor/`, `png.rs` e `clipboard.rs`. Histórico, descarte, desenho com cancelamento por Esc, zoom e PNG em pixels da captura. |
 | `src/color.rs` e `src/macos/color_picker.rs` | `src/captures/color_math.rs`, `palette.rs` e `editor/color/`. Prévia, HEX, HSB/RGB, opacidade, conta-gotas e coleção com rolagem. |
-| `src/macos/shortcuts.rs` e `src/macos/preferences.rs` | `src/captures/shortcuts/`. Gravação pela tecla física do macOS, pausa enquanto digita, tratamento de conflitos e persistência ao aplicar. |
+| `src/macos/shortcuts.rs` e `src/macos/preferences.rs` | `src/shortcuts/`. Gravação pela tecla física do macOS, pausa enquanto digita, tratamento de conflitos e persistência ao aplicar. |
 | `src/macos/ui.rs` | `src/state/theme_state.rs`, `src/kit_theme.rs` e `src/captures/appearance.rs`. Claro, Escuro e Sistema com prévia, cancelamento e persistência. |
 | `src/logs.rs`, `src/telemetry.rs` e `src/macos/logs_viewer.rs` | `src/telemetry/` (`mod.rs`, `exporter.rs`, `logs.rs` e `window.rs`). Infraestrutura compartilhada do Órbita: logs locais, rotação e retenção, lista, busca, filtros e detalhes, com leitura dos registros legados do RSX. |
 | `packaging/Info.plist` e `scripts/` | `packaging/Info.plist`, `scripts/bundle-macos.sh` e `scripts/install-macos.py`. Pacote com identidade própria e atualização que conserva o requisito de assinatura. |

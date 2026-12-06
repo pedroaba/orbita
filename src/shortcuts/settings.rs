@@ -17,7 +17,7 @@ use crate::{
 const LABELS: [&str; 2] = ["Tela principal", "Selecionar região ou janela"];
 const DEFAULTS: [&str; 2] = ["Command+Shift+3", "Command+Shift+4"];
 
-pub(in crate::captures) fn open_settings(cx: &mut App) -> gpui::Result<()> {
+pub(crate) fn open_settings(cx: &mut App) -> gpui::Result<()> {
     if let Some(open) = cx.global::<Shortcuts>().window
         && open
             .update(cx, |_, window, _| window.activate_window())

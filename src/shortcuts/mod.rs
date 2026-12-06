@@ -4,10 +4,10 @@ mod settings;
 use global_hotkey::{GlobalHotKeyEvent, HotKeyState, hotkey::HotKey};
 use gpui::{AnyWindowHandle, App, Global};
 
-use super::{capture::CaptureMode, preferences};
+use crate::captures::{self, CaptureMode, preferences};
 
 use macos::{Registration, canonical, validate_pair};
-pub(in crate::captures) use settings::open_settings;
+pub(crate) use settings::open_settings;
 
 const FILE_NAME: &str = "rsx-shortcuts";
 const MODES: [CaptureMode; 2] = [CaptureMode::Screen, CaptureMode::Region];
@@ -22,7 +22,7 @@ struct Shortcuts {
 }
 impl Global for Shortcuts {}
 
-pub(super) fn init(cx: &mut App) {
+pub(crate) fn init(cx: &mut App) {
     let (configured, error) = match preferences::read(FILE_NAME) {
         Ok(content) if content.is_empty() => (None, None),
         Ok(content) => match content.lines().collect::<Vec<_>>().as_slice() {
@@ -46,7 +46,7 @@ pub(super) fn init(cx: &mut App) {
         error,
         ..Default::default()
     });
-    set_enabled(super::enabled(cx), cx);
+    set_enabled(captures::enabled(cx), cx);
     cx.on_window_closed(|cx, id| {
         if cx
             .global::<Shortcuts>()
@@ -81,7 +81,7 @@ pub(super) fn init(cx: &mut App) {
                     .and_then(|active| active.iter().position(|key| key.id() == id))
                     .map(|index| MODES[index])
                 {
-                    super::workflow::start(mode, cx);
+                    captures::start_capture(mode, cx);
                 }
             });
         }
@@ -89,7 +89,7 @@ pub(super) fn init(cx: &mut App) {
     .detach();
 }
 
-pub(super) fn set_enabled(enabled: bool, cx: &mut App) {
+pub(crate) fn set_enabled(enabled: bool, cx: &mut App) {
     let state = cx.global_mut::<Shortcuts>();
     if !enabled || state.recording {
         state.registration = None;
@@ -107,7 +107,7 @@ pub(super) fn set_enabled(enabled: bool, cx: &mut App) {
 fn set_recording(recording: bool, cx: &mut App) {
     if cx.global::<Shortcuts>().recording != recording {
         cx.global_mut::<Shortcuts>().recording = recording;
-        set_enabled(super::enabled(cx), cx);
+        set_enabled(captures::enabled(cx), cx);
     }
 }
 
@@ -115,7 +115,7 @@ fn configure(text: Option<[&str; 2]>, cx: &mut App) -> Result<(), String> {
     let next = text
         .map(|[screen, region]| validate_pair(screen.trim(), region.trim()))
         .transpose()?;
-    let enabled = super::enabled(cx);
+    let enabled = captures::enabled(cx);
     let state = cx.global_mut::<Shortcuts>();
     let previous = state.configured;
     if let Some(next) = next.filter(|_| enabled) {

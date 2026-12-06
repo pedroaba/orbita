@@ -3,7 +3,7 @@ use std::rc::Rc;
 use gpui::{App, Window, div, img, prelude::*, px};
 
 use crate::{
-    assets::ORBITA_LOGO,
+    assets::sidebar_logo,
     components::{IconName, TextRole, column, divider, nav_item, row, text},
     state::{RouteEnum, use_theme},
     theme::{BAR_HEIGHT, BODY_SIZE, RgbExt, SIDEBAR_WIDTH, spacing},
@@ -11,10 +11,12 @@ use crate::{
 
 pub fn sidebar_component(
     current_route: RouteEnum,
+    scale_factor: f32,
     on_navigate: impl Fn(&RouteEnum, &mut Window, &mut App) + 'static,
 ) -> impl IntoElement {
     let on_navigate = Rc::new(on_navigate);
     let on_home = Rc::clone(&on_navigate);
+    let on_apps = Rc::clone(&on_navigate);
     let theme = use_theme();
 
     let navigation = column()
@@ -27,7 +29,7 @@ pub fn sidebar_component(
                 .gap_2()
                 .px(spacing::S2)
                 .pb(spacing::S2)
-                .child(img(ORBITA_LOGO).size(px(26.0)))
+                .child(img(sidebar_logo(scale_factor)).size(px(26.0)))
                 .child(text(TextRole::Label, "Órbita")),
         )
         .child(nav_item(
@@ -36,6 +38,13 @@ pub fn sidebar_component(
             RouteEnum::Home,
             current_route == RouteEnum::Home,
             move |_, window, cx| on_home(&RouteEnum::Home, window, cx),
+        ))
+        .child(nav_item(
+            "Apps",
+            IconName::Apps,
+            RouteEnum::Apps,
+            current_route == RouteEnum::Apps,
+            move |_, window, cx| on_apps(&RouteEnum::Apps, window, cx),
         ))
         .child(nav_item(
             "Configurações",

@@ -17,7 +17,7 @@ pub(crate) fn build(mut app_menu: Menu, cx: &mut App) -> Vec<Menu> {
     cx.on_action(|_: &Window, cx| workflow::start(CaptureMode::Window, cx));
     cx.on_action(|_: &Permission, cx| super::permission::show(cx));
     cx.on_action(|_: &Shortcuts, cx| {
-        if let Err(error) = super::shortcuts::open_settings(cx) {
+        if let Err(error) = crate::shortcuts::open_settings(cx) {
             workflow::alert("Não foi possível abrir os atalhos", &error.to_string(), cx);
         }
     });

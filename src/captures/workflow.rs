@@ -47,7 +47,7 @@ pub(super) fn discard_result(cx: &mut App) {
     cx.global_mut::<Session>().discard = true;
 }
 
-pub(super) fn start(mode: CaptureMode, cx: &mut App) {
+pub(crate) fn start(mode: CaptureMode, cx: &mut App) {
     if !super::enabled(cx) || is_busy(cx) {
         return;
     }
