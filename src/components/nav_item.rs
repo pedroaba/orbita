@@ -1,7 +1,12 @@
-use gpui::{App, ClickEvent, IntoElement, Window, div, prelude::*, transparent_black};
+use gpui_kit::{
+    App, ClickEvent, IntoElement, Window,
+    component::{Selectable, button::ButtonVariants},
+    div,
+    prelude::*,
+};
 
 use crate::{
-    components::{IconName, TextRole, icon, row, text},
+    components::{IconName, TextRole, button, icon, row, text},
     state::{RouteEnum, use_theme},
     theme::{CONTROL_RADIUS, RgbExt, control_tokens, spacing},
 };
@@ -35,30 +40,39 @@ pub(crate) fn nav_item(
     };
 
     row()
-        .id(id)
-        .tab_index(0)
         .relative()
-        .h(control_tokens::BUTTON_DEFAULT)
-        .items_center()
-        .gap(spacing::S2)
-        .px(spacing::S1_5)
-        .rounded(CONTROL_RADIUS)
-        .border_2()
-        .border_color(transparent_black())
-        .hover(|style| style.bg(theme.hover.rgb()))
-        .on_click(on_click)
+        .child(
+            button(id)
+                .ghost()
+                .accessibility_label(label)
+                .selected(active)
+                .w_full()
+                .h(control_tokens::BUTTON_DEFAULT)
+                .px(spacing::S1_5)
+                .rounded(CONTROL_RADIUS)
+                .border_2()
+                .border_color(gpui_kit::transparent_black())
+                .on_click(on_click)
+                .when(active, |item| item.bg(theme.hover.rgb()))
+                .child(
+                    row()
+                        .w_full()
+                        .items_center()
+                        .gap(spacing::S2)
+                        .child(icon)
+                        .child(text(label_role, label)),
+                ),
+        )
         .when(active, |item| {
-            let active_label = div()
-                .absolute()
-                .left_0()
-                .top(spacing::S2)
-                .bottom(spacing::S2)
-                .w(spacing::S0_5)
-                .rounded(spacing::S0_5)
-                .bg(theme.accent.rgb());
-
-            item.bg(theme.hover.rgb()).child(active_label)
+            item.child(
+                div()
+                    .absolute()
+                    .left_0()
+                    .top(spacing::S2)
+                    .bottom(spacing::S2)
+                    .w(spacing::S0_5)
+                    .rounded(spacing::S0_5)
+                    .bg(theme.accent.rgb()),
+            )
         })
-        .child(icon)
-        .child(text(label_role, label))
 }

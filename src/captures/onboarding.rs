@@ -1,5 +1,5 @@
 use crate::shortcuts;
-use gpui::{App, Context, Window, component::button::ButtonVariants, prelude::*};
+use gpui_kit::{App, Context, Window, component::button::ButtonVariants, prelude::*};
 
 use super::{preferences, workflow};
 use crate::{
@@ -17,7 +17,7 @@ pub(super) fn show_once(cx: &mut App) {
         return;
     }
     let options = window_options("Bem-vindo ao RSX", 560., 373., cx);
-    match gpui::open_window(options, cx, |window, cx| {
+    match gpui_kit::open_window(options, cx, |window, cx| {
         prepare_window("Bem-vindo ao RSX", window);
         window.on_window_should_close(cx, |_, _| {
             complete();

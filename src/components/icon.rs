@@ -1,4 +1,4 @@
-use gpui::{Svg, prelude::*, svg};
+use gpui_kit::{component::Icon, prelude::*};
 
 use crate::theme::icon_tokens;
 
@@ -37,8 +37,8 @@ impl IconName {
     }
 }
 
-pub(crate) fn icon(icon_name: IconName) -> Svg {
-    svg()
+pub(crate) fn icon(icon_name: IconName) -> Icon {
+    Icon::default()
         .path(icon_name.path())
         .size(icon_tokens::SIZE)
         .flex_none()

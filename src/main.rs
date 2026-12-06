@@ -1,6 +1,4 @@
-extern crate gpui_kit as gpui;
-
-use gpui::{
+use gpui_kit::{
     App, Bounds, Context, FocusHandle, KeyBinding, Menu, MenuItem, ObjectFit, StyledImage, Window,
     WindowBounds, WindowOptions, actions, img, point, prelude::*, px, size,
 };
@@ -112,16 +110,13 @@ impl Render for Orbita {
             )
             .child(match self.route {
                 RouteEnum::Home => screens::home_screen(self.settings.captures_enabled()),
-                RouteEnum::Apps => screens::apps_screen(
-                    &self.settings,
-                    window,
-                    move |index, enabled, window, cx| {
+                RouteEnum::Apps => {
+                    screens::apps_screen(&self.settings, move |index, enabled, window, cx| {
                         on_application_change(&(index, enabled), window, cx);
-                    },
-                ),
+                    })
+                }
                 RouteEnum::Settings => screens::settings_screen(
                     &self.settings,
-                    window,
                     move |index, enabled, window, cx| {
                         on_application_change(&(index, enabled), window, cx);
                     },
@@ -199,14 +194,14 @@ fn main() {
         .ok();
 
     let demo = std::env::args().any(|arg| arg == "--rsx-demo");
-    let app = gpui::application().with_assets(assets::AppAssets);
+    let app = gpui_kit::application().with_assets(assets::AppAssets);
 
     #[cfg(target_os = "macos")]
     if !demo {
         app.on_reopen(open_orbita);
     }
     app.run(move |cx: &mut App| {
-        gpui::init(cx);
+        gpui_kit::init(cx);
         ThemeState::init(cx);
         kit_theme::init(cx);
         #[cfg(target_os = "macos")]
@@ -268,7 +263,7 @@ fn main() {
 
 fn open_orbita(cx: &mut App) {
     #[cfg(target_os = "macos")]
-    cx.set_activation_policy(gpui::ActivationPolicy::Regular);
+    cx.set_activation_policy(gpui_kit::ActivationPolicy::Regular);
     if let Some(handle) = cx
         .windows()
         .iter()
@@ -285,7 +280,7 @@ fn open_orbita(cx: &mut App) {
     let options = WindowOptions {
         window_bounds: Some(WindowBounds::Windowed(bounds)),
         is_resizable: false,
-        titlebar: Some(gpui::TitlebarOptions {
+        titlebar: Some(gpui_kit::TitlebarOptions {
             title: Some("Órbita".into()),
             appears_transparent: true,
             traffic_light_position: Some(point(px(18.0), px(18.0))),

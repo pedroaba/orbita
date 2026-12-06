@@ -16,7 +16,7 @@ use tracing_subscriber::prelude::*;
 
 pub(crate) use window::{OpenLogs, open};
 
-pub(crate) fn init_ui(cx: &mut gpui::App) {
+pub(crate) fn init_ui(cx: &mut gpui_kit::App) {
     cx.on_action(|_: &OpenLogs, cx| open(cx));
 }
 

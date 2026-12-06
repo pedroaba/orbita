@@ -1,4 +1,4 @@
-use gpui::{
+use gpui_kit::{
     ElementId, SharedString,
     component::{
         Icon, Sizable,

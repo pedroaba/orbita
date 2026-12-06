@@ -1,6 +1,6 @@
 use std::{borrow::Cow, io::Cursor};
 
-use gpui::{AssetSource, SharedString};
+use gpui_kit::{AssetSource, SharedString};
 use rust_embed::RustEmbed;
 
 pub(crate) const ORBITA_LOGO: &str = "brand/orbita.png";
@@ -23,7 +23,7 @@ pub(crate) struct AppAssets;
 struct BackgroundAssets;
 
 impl AssetSource for AppAssets {
-    fn load(&self, path: &str) -> gpui::Result<Option<Cow<'static, [u8]>>> {
+    fn load(&self, path: &str) -> gpui_kit::Result<Option<Cow<'static, [u8]>>> {
         if path == ORBITA_LOGO {
             return Ok(Some(Cow::Borrowed(ORBITA_LOGO_BYTES)));
         }
@@ -45,7 +45,7 @@ impl AssetSource for AppAssets {
             .map(|asset| asset.data))
     }
 
-    fn list(&self, path: &str) -> gpui::Result<Vec<SharedString>> {
+    fn list(&self, path: &str) -> gpui_kit::Result<Vec<SharedString>> {
         Ok(Self::iter()
             .chain(BackgroundAssets::iter())
             .chain([Cow::Borrowed(ORBITA_LOGO)])

@@ -1,4 +1,4 @@
-use gpui::{App, Context, SharedString, Window, component::button::ButtonVariants, prelude::*};
+use gpui_kit::{App, Context, SharedString, Window, component::button::ButtonVariants, prelude::*};
 
 use super::{TextRole, button, column, prepare_window, text, window_frame, window_options};
 use crate::theme::spacing;
@@ -8,11 +8,11 @@ pub(crate) fn show_notice(
     title: impl Into<SharedString>,
     detail: impl Into<SharedString>,
     cx: &mut App,
-) -> gpui::Result<()> {
+) -> gpui_kit::Result<()> {
     let title = title.into();
     let detail = detail.into();
     let options = window_options(&title, 500., 338., cx);
-    gpui::open_window(options, cx, |window, cx| {
+    gpui_kit::open_window(options, cx, |window, cx| {
         prepare_window(&title, window);
         cx.new(|_| Notice { title, detail })
     })?;

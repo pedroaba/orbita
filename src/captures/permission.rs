@@ -1,4 +1,4 @@
-use gpui::{
+use gpui_kit::{
     AnyWindowHandle, App, Context, Global, Window,
     component::{Disableable, button::ButtonVariants},
     prelude::*,
@@ -152,7 +152,7 @@ pub(super) fn show(cx: &mut App) {
         return;
     }
     let options = window_options("Permissão de captura", 550., 393., cx);
-    match gpui::open_window(options, cx, |window, cx| {
+    match gpui_kit::open_window(options, cx, |window, cx| {
         prepare_window("Permissão de captura", window);
         cx.new(|cx| {
             cx.observe_window_activation(window, |_, window, cx| {

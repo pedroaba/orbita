@@ -1,4 +1,4 @@
-use gpui::Global;
+use gpui_kit::Global;
 
 use super::item::ClipItem;
 

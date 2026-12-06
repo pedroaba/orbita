@@ -1,4 +1,4 @@
-use gpui::{Div, ElementId, SharedString, component::button::Button, prelude::*};
+use gpui_kit::{Div, ElementId, SharedString, component::button::Button, prelude::*};
 
 use super::{row, small_button};
 use crate::{

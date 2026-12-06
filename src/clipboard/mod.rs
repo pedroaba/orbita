@@ -13,7 +13,7 @@ mod window;
 use std::time::Duration;
 
 use async_channel::Sender;
-use gpui::{App, Global, Task};
+use gpui_kit::{App, Global, Task};
 
 pub(crate) use history::ClipboardHistory;
 pub(crate) use hotkey::handle as handle_hotkey;

@@ -1,4 +1,4 @@
-use gpui::{
+use gpui_kit::{
     App, KeyBinding, Menu, MenuItem, OsAction, actions,
     component::input::{Copy, Cut, Paste, Redo, SelectAll, Undo},
 };

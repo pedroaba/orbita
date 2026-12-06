@@ -1,4 +1,4 @@
-use gpui::{Context, PromptLevel, Window};
+use gpui_kit::{Context, PromptLevel, Window};
 
 use super::Editor;
 

@@ -1,4 +1,6 @@
-use gpui::{App, Bounds, Div, Window, WindowBounds, WindowOptions, point, prelude::*, px, size};
+use gpui_kit::{
+    App, Bounds, Div, Window, WindowBounds, WindowOptions, point, prelude::*, px, size,
+};
 
 use super::column;
 use crate::{
@@ -9,7 +11,7 @@ use crate::{
 /// Match the existing RSX editor: native controls over the application's background.
 fn transparent_window_options(title: &str) -> WindowOptions {
     WindowOptions {
-        titlebar: Some(gpui::TitlebarOptions {
+        titlebar: Some(gpui_kit::TitlebarOptions {
             title: Some(title.to_owned().into()),
             appears_transparent: true,
             traffic_light_position: Some(point(px(18.), px(18.))),
@@ -20,7 +22,7 @@ fn transparent_window_options(title: &str) -> WindowOptions {
 
 pub(crate) fn window_options(title: &str, width: f32, height: f32, cx: &mut App) -> WindowOptions {
     #[cfg(target_os = "macos")]
-    cx.set_activation_policy(gpui::ActivationPolicy::Regular);
+    cx.set_activation_policy(gpui_kit::ActivationPolicy::Regular);
     cx.activate(true);
     WindowOptions {
         window_bounds: Some(WindowBounds::Windowed(Bounds::centered(

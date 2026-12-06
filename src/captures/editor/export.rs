@@ -1,4 +1,4 @@
-use gpui::{Context, Window};
+use gpui_kit::{Context, Window};
 
 use super::Editor;
 use crate::captures::{clipboard, png};

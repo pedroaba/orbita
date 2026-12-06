@@ -8,8 +8,8 @@ mod toolbar;
 
 use std::sync::Arc;
 
-use gpui::component::input::{Copy as CopyPng, Redo, Undo};
-use gpui::{
+use gpui_kit::component::input::{Copy as CopyPng, Redo, Undo};
+use gpui_kit::{
     App, Context, FocusHandle, IntoElement, KeyBinding, ParentElement, Render, Styled, Window,
     actions, div, prelude::*, px,
 };
@@ -52,7 +52,7 @@ pub(super) fn bind_keys(cx: &mut App) {
 
 pub(super) struct Capture {
     pub(super) original: Arc<[u8]>,
-    preview: Arc<gpui::RenderImage>,
+    preview: Arc<gpui_kit::RenderImage>,
     pub(super) document: Document,
 }
 
@@ -84,12 +84,12 @@ pub(super) struct Editor {
     draft: Option<Annotation>,
     tool: Tool,
     style: Style,
-    color_picker: gpui::Entity<color::Picker>,
+    color_picker: gpui_kit::Entity<color::Picker>,
     color_open: bool,
-    _color_subscription: gpui::Subscription,
+    _color_subscription: gpui_kit::Subscription,
     zoom: Zoom,
-    viewport: gpui::Size<gpui::Pixels>,
-    scroll: gpui::ScrollHandle,
+    viewport: gpui_kit::Size<gpui_kit::Pixels>,
+    scroll: gpui_kit::ScrollHandle,
     status: Option<Status>,
     busy: bool,
     confirming: bool,
@@ -134,8 +134,8 @@ impl Editor {
             _color_subscription: color_subscription,
             color_open: false,
             zoom: Zoom::Fit,
-            viewport: gpui::size(px(0.), px(0.)),
-            scroll: gpui::ScrollHandle::new(),
+            viewport: gpui_kit::size(px(0.), px(0.)),
+            scroll: gpui_kit::ScrollHandle::new(),
             status: status.map(|status| match status {
                 Ok(message) => Status {
                     message,
@@ -173,7 +173,7 @@ impl Editor {
         self.zoom = zoom;
         self.draft = None;
         if matches!(zoom, Zoom::Fit) {
-            self.scroll.set_offset(gpui::point(px(0.), px(0.)));
+            self.scroll.set_offset(gpui_kit::point(px(0.), px(0.)));
         }
         cx.notify();
     }
@@ -192,7 +192,7 @@ impl Editor {
         });
     }
 
-    fn footer(&self) -> gpui::Div {
+    fn footer(&self) -> gpui_kit::Div {
         let theme = use_theme();
         let dimensions = {
             let doc = &self.capture.document;

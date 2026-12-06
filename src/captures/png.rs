@@ -1,6 +1,6 @@
 use std::{io::Write, path::Path, sync::Arc};
 
-use gpui::RenderImage;
+use gpui_kit::RenderImage;
 use tiny_skia::{Color, LineCap, LineJoin, Paint, PathBuilder, Pixmap, Stroke, Transform};
 
 use super::{

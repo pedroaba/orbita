@@ -1,9 +1,9 @@
 use std::rc::Rc;
 
-use gpui::{App, Div, Window, prelude::*, px};
+use gpui_kit::{App, Div, Window, prelude::*, px};
 
 use crate::{
-    components::{IconName, SwitchState, TextRole, column, divider, icon, row, switch, text},
+    components::{IconName, TextRole, column, divider, icon, row, switch, text},
     login_startup::{self, LoginStatus},
     state::use_theme,
     theme::{CARD_RADIUS, RgbExt, control_tokens, spacing},
@@ -23,17 +23,14 @@ const APPLICATIONS: [(&str, IconName, &str); 3] = [
 
 struct ApplicationState {
     enabled: bool,
-    control: SwitchState,
 }
 
 pub(crate) struct SettingsState {
     applications: [ApplicationState; APPLICATIONS.len()],
     application_error: Option<String>,
     pub(crate) automatic_updates_enabled: bool,
-    automatic_updates_switch: SwitchState,
     login_startup_status: Option<LoginStatus>,
     login_startup_error: bool,
-    login_startup_switch: SwitchState,
 }
 
 impl SettingsState {
@@ -41,14 +38,11 @@ impl SettingsState {
         Self {
             applications: std::array::from_fn(|index| ApplicationState {
                 enabled: index != CAPTURES_INDEX || crate::captures::enabled(cx),
-                control: SwitchState::new(cx),
             }),
             application_error: None,
             automatic_updates_enabled: true,
-            automatic_updates_switch: SwitchState::new(cx),
             login_startup_status: None,
             login_startup_error: false,
-            login_startup_switch: SwitchState::new(cx),
         }
     }
 
@@ -96,7 +90,6 @@ impl SettingsState {
 
 pub(crate) fn apps_screen(
     settings: &SettingsState,
-    window: &Window,
     on_application_change: impl Fn(usize, bool, &mut Window, &mut App) + 'static,
 ) -> Div {
     let theme = use_theme();
@@ -118,7 +111,7 @@ pub(crate) fn apps_screen(
             column()
                 .gap(spacing::S4)
                 .child(text(TextRole::SectionTitle, "Aplicativos"))
-                .child(application_list(settings, window, on_application_change))
+                .child(application_list(settings, on_application_change))
                 .children(
                     settings.application_error.clone().map(|error| {
                         text(TextRole::SmallLabel, error).text_color(theme.error.rgb())
@@ -129,7 +122,6 @@ pub(crate) fn apps_screen(
 
 pub(crate) fn settings_screen(
     settings: &SettingsState,
-    window: &Window,
     on_application_change: impl Fn(usize, bool, &mut Window, &mut App) + 'static,
     on_automatic_updates_change: impl Fn(bool, &mut Window, &mut App) + 'static,
     on_login_startup_change: impl Fn(bool, &mut Window, &mut App) + 'static,
@@ -154,7 +146,7 @@ pub(crate) fn settings_screen(
                 .mt(spacing::S7)
                 .gap(spacing::S3_5)
                 .child(text(TextRole::SectionTitle, "Aplicativos"))
-                .child(application_list(settings, window, on_application_change))
+                .child(application_list(settings, on_application_change))
                 .children(
                     settings.application_error.clone().map(|error| {
                         text(TextRole::SmallLabel, error).text_color(theme.error.rgb())
@@ -174,10 +166,9 @@ pub(crate) fn settings_screen(
                     false,
                     switch(
                         "automatic-updates",
+                        "Verificar atualizações automaticamente",
                         settings.automatic_updates_enabled,
                         true,
-                        &settings.automatic_updates_switch,
-                        window,
                         on_automatic_updates_change,
                     ),
                 ))
@@ -198,13 +189,12 @@ pub(crate) fn settings_screen(
                         settings.login_startup_error || settings.login_startup_status.is_none(),
                         switch(
                             "login-startup",
+                            "Iniciar com o macOS",
                             matches!(
                                 settings.login_startup_status,
                                 Some(LoginStatus::Enabled | LoginStatus::RequiresApproval)
                             ),
                             settings.login_startup_status.is_some(),
-                            &settings.login_startup_switch,
-                            window,
                             on_login_startup_change,
                         ),
                     ))
@@ -214,7 +204,6 @@ pub(crate) fn settings_screen(
 
 fn application_list(
     settings: &SettingsState,
-    window: &Window,
     on_change: impl Fn(usize, bool, &mut Window, &mut App) + 'static,
 ) -> Div {
     let theme = use_theme();
@@ -256,6 +245,7 @@ fn application_list(
                     let app = &settings.applications[index];
                     let on_change = Rc::clone(&on_change);
                     row()
+                        .id(id)
                         .h(spacing::S10)
                         .items_center()
                         .pl(px(15.0))
@@ -288,10 +278,9 @@ fn application_list(
                                 .justify_center()
                                 .child(switch(
                                     id,
+                                    name,
                                     app.enabled,
                                     index != CAPTURES_INDEX || crate::captures::AVAILABLE,
-                                    &app.control,
-                                    window,
                                     move |enabled, window, cx| {
                                         on_change(index, enabled, window, cx)
                                     },
@@ -306,7 +295,7 @@ fn preference_row(
     description: &'static str,
     error: bool,
     control: impl IntoElement,
-) -> Div {
+) -> impl IntoElement {
     let theme = use_theme();
     let color = if error {
         theme.error
@@ -315,6 +304,7 @@ fn preference_row(
     };
 
     row()
+        .id(title)
         .h(spacing::S14)
         .items_center()
         .justify_between()

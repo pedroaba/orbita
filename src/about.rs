@@ -1,11 +1,12 @@
-use gpui::{
-    App, Bounds, Context, Window, WindowBounds, WindowOptions, div, img, prelude::*, px, size,
+use gpui_kit::{
+    App, Bounds, Context, Window, WindowBounds, WindowOptions, img, prelude::*, px, size,
 };
 
 use crate::assets::ORBITA_LOGO;
-use crate::components::{TextRole, column, row, text};
+use crate::components::{TextRole, button, column, text};
 use crate::state::use_theme;
 use crate::theme::{self, RgbExt};
+use gpui_kit::component::button::ButtonVariants;
 
 pub(crate) fn open(cx: &mut App) {
     if let Some(about) = cx
@@ -22,7 +23,7 @@ pub(crate) fn open(cx: &mut App) {
         window_bounds: Some(WindowBounds::Windowed(bounds)),
         is_resizable: false,
         is_minimizable: false,
-        titlebar: Some(gpui::TitlebarOptions {
+        titlebar: Some(gpui_kit::TitlebarOptions {
             title: Some("Sobre o Órbita".into()),
             appears_transparent: true,
             ..Default::default()
@@ -58,29 +59,30 @@ impl Render for AboutView {
                     .text_center()
                     .child(img(ORBITA_LOGO).size(px(56.0)))
                     .child(
-                        div()
+                        text(TextRole::SectionTitle, "Órbita")
                             .text_size(px(22.0))
-                            .font_weight(theme::typography_tokens::SEMIBOLD)
-                            .child("Órbita"),
+                            .line_height(px(22.0) * 1.4),
                     )
-                    .child(div().max_w(px(310.0)).child(
+                    .child(text(TextRole::Body,
                         "Captura de tela, histórico da área de transferência e arquivos na nuvem em um só lugar.",
-                    ))
+                    ).max_w(px(310.0)).text_size(theme::BODY_SIZE).text_color(theme.foreground.rgb())
+                        .line_height(theme::BODY_SIZE * 1.4))
                     .child(
-                        div()
-                            .text_color(theme.muted_foreground.rgb())
-                            .child(concat!("Versão ", env!("CARGO_PKG_VERSION"))),
+                        text(TextRole::Body, concat!("Versão ", env!("CARGO_PKG_VERSION")))
+                            .text_size(theme::BODY_SIZE)
+                            .line_height(theme::BODY_SIZE * 1.4),
                     ),
             )
             .child(
-                row()
-                    .id("close-about")
+                button("close-about")
+                    .ghost()
+                    .w_full()
+                    .accessibility_label("Fechar")
                     .items_center()
                     .justify_center()
                     .h(theme::CONTROL_HEIGHT)
                     .rounded(theme::CONTROL_RADIUS)
                     .bg(theme.card.rgb())
-                    .hover(|style| style.bg(theme.hover.rgb()))
                     .on_click(|_, window, _| window.remove_window())
                     .child(text(TextRole::SmallLabel, "Fechar")),
             )

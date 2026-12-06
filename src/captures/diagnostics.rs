@@ -1,6 +1,6 @@
 use std::{io::Write, path::Path};
 
-use gpui::Result;
+use gpui_kit::Result;
 use objc2_app_kit::{NSPasteboard, NSPasteboardTypePNG};
 use serde_json::{Value, json};
 

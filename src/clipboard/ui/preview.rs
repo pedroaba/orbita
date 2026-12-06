@@ -1,5 +1,5 @@
-use gpui::component::button::ButtonVariants;
-use gpui::{Context, Div, prelude::*, px};
+use gpui_kit::component::button::ButtonVariants;
+use gpui_kit::{Context, Div, prelude::*, px};
 
 use crate::{
     components::{

@@ -1,4 +1,4 @@
-use gpui::{Div, ParentElement, SharedString, Styled, div, px};
+use gpui_kit::{SharedString, Styled, component::label::Label as KitLabel, px};
 
 use crate::{
     state::use_theme,
@@ -18,7 +18,8 @@ pub(crate) enum TextRole {
     Monospace,
 }
 
-pub(crate) fn text(role: TextRole, content: impl Into<SharedString>) -> Div {
+#[track_caller]
+pub(crate) fn text(role: TextRole, content: impl Into<SharedString>) -> KitLabel {
     use TextRole::*;
 
     let theme = use_theme();
@@ -58,7 +59,7 @@ pub(crate) fn text(role: TextRole, content: impl Into<SharedString>) -> Div {
         ),
     };
 
-    let element = div()
+    let element = KitLabel::new(content)
         .text_size(size)
         .line_height(line_height)
         .font_weight(weight)
@@ -69,7 +70,7 @@ pub(crate) fn text(role: TextRole, content: impl Into<SharedString>) -> Div {
         _ => element,
     };
 
-    element.child(content.into())
+    element
 }
 
 pub(super) fn monospace_font() -> &'static str {

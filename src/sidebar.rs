@@ -1,6 +1,6 @@
 use std::rc::Rc;
 
-use gpui::{App, Window, div, img, prelude::*, px};
+use gpui_kit::{App, Window, div, img, prelude::*, px};
 
 use crate::{
     assets::sidebar_logo,

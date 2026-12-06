@@ -1,4 +1,4 @@
-use gpui::{
+use gpui_kit::{
     AnyWindowHandle, App, Context, Global, Window,
     component::{Selectable, button::ButtonVariants},
     prelude::*,
@@ -15,7 +15,7 @@ use crate::{
 struct AppearanceWindow(AnyWindowHandle);
 impl Global for AppearanceWindow {}
 
-pub(super) fn open(cx: &mut App) -> gpui::Result<()> {
+pub(super) fn open(cx: &mut App) -> gpui_kit::Result<()> {
     if let Some(handle) = cx.try_global::<AppearanceWindow>().map(|window| window.0)
         && handle
             .update(cx, |_, window, _| window.activate_window())
@@ -25,7 +25,7 @@ pub(super) fn open(cx: &mut App) -> gpui::Result<()> {
         return Ok(());
     }
     let options = window_options("Aparência do Órbita", 470., 318., cx);
-    let (handle, _) = gpui::open_window(options, cx, |window, cx| {
+    let (handle, _) = gpui_kit::open_window(options, cx, |window, cx| {
         prepare_window("Aparência do Órbita", window);
         cx.new(|_| Appearance {
             preference: ThemeState::preference(),
@@ -35,7 +35,7 @@ pub(super) fn open(cx: &mut App) -> gpui::Result<()> {
     cx.set_global(AppearanceWindow(handle));
     Ok(())
 }
-pub(super) fn on_closed(cx: &mut App, id: gpui::WindowId) {
+pub(super) fn on_closed(cx: &mut App, id: gpui_kit::WindowId) {
     if cx
         .try_global::<AppearanceWindow>()
         .is_some_and(|window| window.0.window_id() == id)

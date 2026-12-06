@@ -1,10 +1,9 @@
-use crate::state::use_theme;
+use gpui_kit::{component::separator::Separator, prelude::*, px};
 
-use crate::theme::RgbExt;
-use gpui::{Div, div, prelude::*, px};
+use crate::{state::use_theme, theme::RgbExt};
 
-pub(crate) fn divider() -> Div {
-    let theme = use_theme();
-
-    div().h(px(1.0)).bg(theme.border.rgb())
+pub(crate) fn divider() -> Separator {
+    Separator::horizontal()
+        .h(px(1.))
+        .color(use_theme().border.rgb())
 }

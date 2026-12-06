@@ -1,7 +1,7 @@
 mod panel;
 mod picker;
 
-use gpui::{
+use gpui_kit::{
     Anchor, Context, Div, ParentElement, Styled, Window,
     component::{button::ButtonVariants, popover::Popover},
     div, px,
@@ -50,13 +50,13 @@ impl Editor {
     }
 }
 
-pub(super) fn to_color(rgba: [f64; 4]) -> gpui::Rgba {
+pub(super) fn to_color(rgba: [f64; 4]) -> gpui_kit::Rgba {
     let [r, g, b, a] = rgba.map(|channel| channel as f32);
-    gpui::Rgba { r, g, b, a }
+    gpui_kit::Rgba { r, g, b, a }
 }
 
 pub(super) fn sample(
-    #[allow(unused_variables)] picker: gpui::WeakEntity<Picker>,
+    #[allow(unused_variables)] picker: gpui_kit::WeakEntity<Picker>,
     #[allow(unused_variables)] window: &mut Window,
     #[allow(unused_variables)] cx: &mut Context<Picker>,
 ) {

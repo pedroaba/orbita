@@ -1,4 +1,4 @@
-use gpui::{
+use gpui_kit::{
     AnyWindowHandle, App, ClipboardItem, Context, Entity, FocusHandle, Global, ScrollStrategy,
     UniformListScrollHandle, Window,
     component::{
@@ -27,7 +27,7 @@ use crate::{
 struct LogsWindow(AnyWindowHandle);
 impl Global for LogsWindow {}
 
-gpui::actions!(telemetry, [OpenLogs]);
+gpui_kit::actions!(telemetry, [OpenLogs]);
 
 pub(crate) fn open(cx: &mut App) {
     // Menu actions can run while the active window is already borrowed. Defer
@@ -46,7 +46,7 @@ pub(crate) fn open(cx: &mut App) {
     });
 }
 
-fn open_window(cx: &mut App) -> gpui::Result<()> {
+fn open_window(cx: &mut App) -> gpui_kit::Result<()> {
     if let Some(handle) = cx.try_global::<LogsWindow>().map(|state| state.0)
         && handle
             .update(cx, |_, window, _| window.activate_window())
@@ -57,7 +57,7 @@ fn open_window(cx: &mut App) -> gpui::Result<()> {
     }
     let mut options = window_options("Logs do Órbita", 940., 688., cx);
     options.window_min_size = Some(size(px(720.), px(480.)));
-    let (handle, _) = gpui::open_window(options, cx, |window, cx| {
+    let (handle, _) = gpui_kit::open_window(options, cx, |window, cx| {
         prepare_window("Logs do Órbita", window);
         cx.new(|cx| LogsView::new(window, cx))
     })?;
@@ -199,8 +199,9 @@ impl LogsView {
                         let entry = &model.snapshot.entries[index];
                         let handle = entity.clone();
                         Some(
-                            row()
-                                .id(index)
+                            gpui_kit::component::list::ListItem::new(index)
+                                .accessibility_label(summary(entry))
+                                .py_0()
                                 .h(px(34.))
                                 .min_w_0()
                                 .gap_2()
@@ -209,23 +210,33 @@ impl LogsView {
                                 .when(model.selected == Some(index), |row| {
                                     row.bg(theme.selection.rgb())
                                 })
-                                .hover(|row| row.bg(theme.hover.rgb()))
-                                .child(text(TextRole::Metadata, date(entry)).w(px(92.)).flex_none())
                                 .child(
-                                    text(TextRole::Metadata, entry.level())
-                                        .w(px(92.))
-                                        .flex_none()
-                                        .text_color(if entry.is_error() {
-                                            theme.error.rgb()
-                                        } else {
-                                            theme.muted_foreground.rgb()
-                                        })
-                                        .truncate(),
-                                )
-                                .child(
-                                    text(TextRole::SmallLabel, summary(entry))
+                                    row()
+                                        .w_full()
                                         .min_w_0()
-                                        .truncate(),
+                                        .gap_2()
+                                        .items_center()
+                                        .child(
+                                            text(TextRole::Metadata, date(entry))
+                                                .w(px(92.))
+                                                .flex_none(),
+                                        )
+                                        .child(
+                                            text(TextRole::Metadata, entry.level())
+                                                .w(px(92.))
+                                                .flex_none()
+                                                .text_color(if entry.is_error() {
+                                                    theme.error.rgb()
+                                                } else {
+                                                    theme.muted_foreground.rgb()
+                                                })
+                                                .truncate(),
+                                        )
+                                        .child(
+                                            text(TextRole::SmallLabel, summary(entry))
+                                                .min_w_0()
+                                                .truncate(),
+                                        ),
                                 )
                                 .on_click(move |_, window, cx| {
                                     let _ = handle.update(cx, |view, cx| {
@@ -266,7 +277,7 @@ impl LogsView {
             .id("orbita-logs-list")
             .track_focus(&self.list_focus)
             .tab_index(0)
-            .on_key_down(cx.listener(|view, event: &gpui::KeyDownEvent, _, cx| {
+            .on_key_down(cx.listener(|view, event: &gpui_kit::KeyDownEvent, _, cx| {
                 if view.navigate(&event.keystroke.key, cx) {
                     cx.stop_propagation();
                 }
@@ -443,12 +454,12 @@ impl Render for LogsView {
                             .child(
                                 resizable_panel()
                                     .size(px(426.))
-                                    .size_range(px(320.)..gpui::Pixels::MAX)
+                                    .size_range(px(320.)..gpui_kit::Pixels::MAX)
                                     .child(self.list_panel(cx)),
                             )
                             .child(
                                 resizable_panel()
-                                    .size_range(px(280.)..gpui::Pixels::MAX)
+                                    .size_range(px(280.)..gpui_kit::Pixels::MAX)
                                     .child(Self::detail_panel(detail)),
                             ),
                     ),

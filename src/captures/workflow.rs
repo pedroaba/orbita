@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use gpui::{AnyWindowHandle, App, AppContext as _, Global, Window};
+use gpui_kit::{AnyWindowHandle, App, AppContext as _, Global, Window};
 use objc2::rc::Retained;
 use objc2_app_kit::{NSView, NSWindow};
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};

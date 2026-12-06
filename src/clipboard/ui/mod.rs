@@ -3,9 +3,9 @@ mod list;
 mod preview;
 mod toolbar;
 
-use gpui::component::input::{InputEvent, InputState};
-use gpui::component::resizable::{h_resizable, resizable_panel};
-use gpui::{
+use gpui_kit::component::input::{InputEvent, InputState};
+use gpui_kit::component::resizable::{h_resizable, resizable_panel};
+use gpui_kit::{
     Context, Entity, Focusable, Global, KeyDownEvent, Render, ScrollStrategy,
     UniformListScrollHandle, Window, prelude::*,
 };
@@ -306,13 +306,13 @@ impl Render for ClipboardView {
                         h_resizable("clipx-panels")
                             .child(
                                 resizable_panel()
-                                    .size(gpui::px(340.))
-                                    .size_range(gpui::px(270.)..gpui::px(900.))
+                                    .size(gpui_kit::px(340.))
+                                    .size_range(gpui_kit::px(270.)..gpui_kit::px(900.))
                                     .child(self.render_list(cx)),
                             )
                             .child(
                                 resizable_panel()
-                                    .size_range(gpui::px(270.)..gpui::px(2400.))
+                                    .size_range(gpui_kit::px(270.)..gpui_kit::px(2400.))
                                     .child(self.render_preview(cx)),
                             )
                             .into_any_element()

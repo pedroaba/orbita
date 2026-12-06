@@ -27,7 +27,7 @@ mod tray;
 #[cfg(target_os = "macos")]
 mod workflow;
 
-use gpui::{
+use gpui_kit::{
     AnyWindowHandle, App, AppContext as _, Bounds, Global, WeakEntity, WindowBounds, WindowOptions,
     point, px, size,
 };
@@ -108,9 +108,9 @@ pub(crate) fn init(cx: &mut App, demo: bool) {
 fn update_activation_policy(cx: &mut App) {
     if cx.windows().is_empty() {
         let policy = if enabled(cx) {
-            gpui::ActivationPolicy::Accessory
+            gpui_kit::ActivationPolicy::Accessory
         } else {
-            gpui::ActivationPolicy::Regular
+            gpui_kit::ActivationPolicy::Regular
         };
         cx.set_activation_policy(policy);
     }
@@ -126,7 +126,7 @@ fn show_editor(cx: &mut App) {
         return;
     }
     if let Some((handle, _)) = editor_window(cx) {
-        cx.set_activation_policy(gpui::ActivationPolicy::Regular);
+        cx.set_activation_policy(gpui_kit::ActivationPolicy::Regular);
         if handle
             .update(cx, |_, window, _| workflow::reveal(window))
             .is_ok()
@@ -136,7 +136,7 @@ fn show_editor(cx: &mut App) {
     }
 }
 
-fn open_demo(cx: &mut App) -> gpui::Result<()> {
+fn open_demo(cx: &mut App) -> gpui_kit::Result<()> {
     let capture = png::demo()
         .and_then(Capture::decode)
         .map_err(std::io::Error::other)?;
@@ -167,9 +167,9 @@ fn open_window(
     capture: Capture,
     status: Option<Result<String, String>>,
     cx: &mut App,
-) -> gpui::Result<()> {
+) -> gpui_kit::Result<()> {
     #[cfg(target_os = "macos")]
-    cx.set_activation_policy(gpui::ActivationPolicy::Regular);
+    cx.set_activation_policy(gpui_kit::ActivationPolicy::Regular);
 
     let options = WindowOptions {
         window_bounds: Some(WindowBounds::Windowed(Bounds::centered(
@@ -178,14 +178,14 @@ fn open_window(
             cx,
         ))),
         window_min_size: Some(size(px(770.), px(520.))),
-        titlebar: Some(gpui::TitlebarOptions {
+        titlebar: Some(gpui_kit::TitlebarOptions {
             title: Some("RSX · Capturas".into()),
             appears_transparent: true,
             traffic_light_position: Some(point(px(18.), px(18.))),
         }),
         ..Default::default()
     };
-    let (window, view) = gpui::open_window(options, cx, |window, cx| {
+    let (window, view) = gpui_kit::open_window(options, cx, |window, cx| {
         crate::state::ThemeState::observe(window);
         cx.new(|cx| Editor::new(capture, status, window, cx))
     })?;

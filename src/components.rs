@@ -21,7 +21,7 @@ pub(crate) use input::{InputStyle, input};
 pub(crate) use layout::{column, grid, row};
 pub(crate) use nav_item::nav_item;
 pub(crate) use notice::show_notice;
-pub(crate) use switch::{SwitchState, switch};
+pub(crate) use switch::switch;
 pub(crate) use text::{TextRole, text};
 pub(crate) use toolbar::{toolbar_button, toolbar_group};
 pub(crate) use window::{prepare_window, window_frame, window_options};

@@ -1,4 +1,4 @@
-use gpui::{
+use gpui_kit::{
     App,
     component::{Theme, ThemeMode},
 };
@@ -9,8 +9,8 @@ use crate::{
 };
 
 pub(crate) fn init(cx: &mut App) {
-    gpui::component::set_locale("pt-BR");
-    gpui::component::set_icon_resolver(cx, |path, _| {
+    gpui_kit::component::set_locale("pt-BR");
+    gpui_kit::component::set_icon_resolver(cx, |path, _| {
         let name = match path {
             "icons/check.svg" => "checkmark.svg",
             "icons/x.svg" => "dismiss.svg",
@@ -68,6 +68,10 @@ pub(crate) fn sync(cx: &mut App) {
         theme.button_secondary_foreground = theme.secondary_foreground;
         theme.button_secondary_hover = theme.secondary_hover;
         theme.button_secondary_active = theme.secondary_active;
+        theme.list_hover = color(orbita.hover);
+        theme.switch = gpui_kit::Hsla::from(orbita.background.rgb())
+            .blend(gpui_kit::Hsla::from(orbita.muted_foreground.rgb()).opacity(0.62));
+        theme.switch_thumb = color(orbita.background);
         theme.list_active = color(orbita.selection);
         theme.list_active_border = color(orbita.focus);
         theme.danger = color(orbita.error);

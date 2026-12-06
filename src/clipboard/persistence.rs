@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
 use async_channel::Sender;
-use gpui::{App, AsyncApp, Task};
+use gpui_kit::{App, AsyncApp, Task};
 
 use crate::telemetry;
 

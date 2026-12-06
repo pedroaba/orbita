@@ -1,4 +1,4 @@
-use gpui::{Context, Div, prelude::*, px, uniform_list};
+use gpui_kit::{Context, Div, component::list::ListItem, prelude::*, px, uniform_list};
 
 use crate::{
     components::{IconName, TextRole, badge, column, icon, row, text},
@@ -150,14 +150,9 @@ impl ClipboardView {
             .child(preview)
             .child(metadata);
 
-        let hover_background = if selected {
-            theme.selection
-        } else {
-            theme.hover
-        };
-
-        let card = row()
-            .id(("clipx-item", id as u64))
+        let card = ListItem::new(("clipx-item", id as u64))
+            .accessibility_label(item.summary())
+            .selected(selected)
             .relative()
             .size_full()
             .items_center()
@@ -167,13 +162,12 @@ impl ClipboardView {
             .rounded(spacing::S2)
             .border_1()
             .border_color(theme.border.rgb())
-            .hover(move |style| style.bg(hover_background.rgb()))
             .when(selected, |card| {
                 card.bg(theme.selection.rgb())
                     .border_color(theme.input_border.rgb())
             })
             .on_click(
-                cx.listener(move |view, event: &gpui::ClickEvent, window, cx| {
+                cx.listener(move |view, event: &gpui_kit::ClickEvent, window, cx| {
                     view.select(id, cx);
 
                     if event.click_count() == 2 {
@@ -181,15 +175,21 @@ impl ClipboardView {
                     }
                 }),
             )
-            .child(icon_box)
-            .child(content)
-            .when(item.is_pinned, |card| {
-                card.child(
-                    icon(IconName::Pin)
-                        .size(px(16.0))
-                        .text_color(theme.accent.rgb()),
-                )
-            });
+            .child(
+                row()
+                    .w_full()
+                    .items_center()
+                    .gap(spacing::S3)
+                    .child(icon_box)
+                    .child(content.flex_1())
+                    .when(item.is_pinned, |card| {
+                        card.child(
+                            icon(IconName::Pin)
+                                .size(px(16.0))
+                                .text_color(theme.accent.rgb()),
+                        )
+                    }),
+            );
 
         column()
             .w_full()
@@ -199,7 +199,7 @@ impl ClipboardView {
             .child(card)
             .when(selected, |container| {
                 container.child(
-                    gpui::div()
+                    gpui_kit::div()
                         .absolute()
                         .left(px(6.5))
                         .top(spacing::S3)

@@ -1,4 +1,4 @@
-use gpui::{
+use gpui_kit::{
     AnyElement, Bounds, Context, CursorStyle, MouseButton, PathBuilder, Pixels, Rgba, Size, canvas,
     component::scroll::{ScrollableElement, ScrollbarAxis},
     div, img, point,
@@ -104,24 +104,26 @@ impl Editor {
                         .child(
                             img(self.capture.preview.clone())
                                 .size_full()
-                                .object_fit(gpui::ObjectFit::Fill),
+                                .object_fit(gpui_kit::ObjectFit::Fill),
                         )
                         .child(annotation_layer)
                         .on_mouse_down(
                             MouseButton::Left,
-                            cx.listener(move |editor, event: &gpui::MouseDownEvent, window, cx| {
-                                if !editor.busy && !editor.confirming {
-                                    window.focus(&editor.focus, cx);
-                                    let point =
-                                        editor.image_point(event.position, dimensions, scale);
-                                    editor.draft =
-                                        Some(Annotation::new(editor.tool, editor.style, point));
-                                    cx.notify();
-                                }
-                            }),
+                            cx.listener(
+                                move |editor, event: &gpui_kit::MouseDownEvent, window, cx| {
+                                    if !editor.busy && !editor.confirming {
+                                        window.focus(&editor.focus, cx);
+                                        let point =
+                                            editor.image_point(event.position, dimensions, scale);
+                                        editor.draft =
+                                            Some(Annotation::new(editor.tool, editor.style, point));
+                                        cx.notify();
+                                    }
+                                },
+                            ),
                         )
                         .on_mouse_move(cx.listener(
-                            move |editor, event: &gpui::MouseMoveEvent, _, cx| {
+                            move |editor, event: &gpui_kit::MouseMoveEvent, _, cx| {
                                 let point = editor.image_point(event.position, dimensions, scale);
                                 if let Some(draft) = &mut editor.draft {
                                     draft.update(point);
@@ -131,7 +133,7 @@ impl Editor {
                         ))
                         .on_mouse_up(
                             MouseButton::Left,
-                            cx.listener(move |editor, event: &gpui::MouseUpEvent, _, cx| {
+                            cx.listener(move |editor, event: &gpui_kit::MouseUpEvent, _, cx| {
                                 editor.finish_stroke(
                                     editor.image_point(event.position, dimensions, scale),
                                     cx,
@@ -140,7 +142,7 @@ impl Editor {
                         )
                         .on_mouse_up_out(
                             MouseButton::Left,
-                            cx.listener(move |editor, event: &gpui::MouseUpEvent, _, cx| {
+                            cx.listener(move |editor, event: &gpui_kit::MouseUpEvent, _, cx| {
                                 editor.finish_stroke(
                                     editor.image_point(event.position, dimensions, scale),
                                     cx,
@@ -170,7 +172,7 @@ impl Editor {
 
     fn image_point(
         &self,
-        position: gpui::Point<Pixels>,
+        position: gpui_kit::Point<Pixels>,
         dimensions: Size<Pixels>,
         scale: f32,
     ) -> Point {
@@ -185,7 +187,7 @@ impl Editor {
         )
     }
 
-    fn viewport_origin(&self) -> gpui::Point<Pixels> {
+    fn viewport_origin(&self) -> gpui_kit::Point<Pixels> {
         self.scroll.bounds().origin
     }
 
@@ -203,12 +205,12 @@ fn annotation_path(
     annotation: &Annotation,
     bounds: Bounds<Pixels>,
     scale: f32,
-) -> Option<gpui::Path> {
+) -> Option<gpui_kit::Path> {
     let mut path =
-        PathBuilder::default().with_style(gpui::PathStyle::Stroke(gpui::StrokeOptions {
+        PathBuilder::default().with_style(gpui_kit::PathStyle::Stroke(gpui_kit::StrokeOptions {
             line_width: annotation.style.width as f32 * scale,
-            line_cap: gpui::LineCap::Round,
-            line_join: gpui::LineJoin::Round,
+            line_cap: gpui_kit::LineCap::Round,
+            line_join: gpui_kit::LineJoin::Round,
             ..Default::default()
         }));
     let position = |p: Point| bounds.origin + point(px(p.x as f32 * scale), px(p.y as f32 * scale));

@@ -4,7 +4,7 @@ use core_graphics::{
     event::{CGEvent, CGEventFlags},
     event_source::{CGEventSource, CGEventSourceStateID},
 };
-use gpui::App;
+use gpui_kit::App;
 use objc2::{
     rc::{Retained, autoreleasepool},
     runtime::ProtocolObject,

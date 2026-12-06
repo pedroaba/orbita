@@ -1,4 +1,4 @@
-use gpui::{
+use gpui_kit::{
     App, Context, Div, Keystroke, Modifiers, Window,
     component::{Selectable, button::ButtonVariants},
     prelude::*,
@@ -17,7 +17,7 @@ use crate::{
 const LABELS: [&str; 2] = ["Tela principal", "Selecionar região ou janela"];
 const DEFAULTS: [&str; 2] = ["Command+Shift+3", "Command+Shift+4"];
 
-pub(crate) fn open_settings(cx: &mut App) -> gpui::Result<()> {
+pub(crate) fn open_settings(cx: &mut App) -> gpui_kit::Result<()> {
     if let Some(open) = cx.global::<Shortcuts>().window
         && open
             .update(cx, |_, window, _| window.activate_window())
@@ -28,7 +28,7 @@ pub(crate) fn open_settings(cx: &mut App) -> gpui::Result<()> {
     }
     let mut options = window_options("Atalhos de captura", 560., 356., cx);
     options.window_min_size = Some(size(px(520.), px(330.)));
-    let (handle, _) = gpui::open_window(options, cx, |window, cx| {
+    let (handle, _) = gpui_kit::open_window(options, cx, |window, cx| {
         prepare_window("Atalhos de captura", window);
         cx.new(|cx| Settings::new(window, cx))
     })?;
@@ -42,7 +42,7 @@ struct Settings {
     modifiers: Modifiers,
     field_errors: [Option<String>; 2],
     message: Option<String>,
-    _interceptor: gpui::Subscription,
+    _interceptor: gpui_kit::Subscription,
 }
 
 impl Settings {
@@ -140,7 +140,7 @@ impl Settings {
 }
 
 impl Settings {
-    fn shortcut_row(&self, index: usize, cx: &mut Context<Self>) -> Div {
+    fn shortcut_row(&self, index: usize, cx: &mut Context<Self>) -> impl IntoElement {
         let theme = use_theme();
         let label = LABELS[index];
         let recording = self.recording == Some(index);
@@ -155,6 +155,7 @@ impl Settings {
             symbols(&self.values[index])
         };
         column()
+            .id(("shortcut-row", index))
             .px(spacing::S4)
             .py(spacing::S3)
             .gap_1()
@@ -256,7 +257,7 @@ impl Render for Settings {
             .bg(theme.background.rgb())
             .text_color(theme.foreground.rgb())
             .text_size(BODY_SIZE)
-            .on_modifiers_changed(cx.listener(|view, event: &gpui::ModifiersChangedEvent, _, cx| {
+            .on_modifiers_changed(cx.listener(|view, event: &gpui_kit::ModifiersChangedEvent, _, cx| {
                 if view.recording.is_some() {
                     view.modifiers = event.modifiers;
                     cx.notify();

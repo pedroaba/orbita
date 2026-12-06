@@ -1,10 +1,10 @@
-use gpui::{
+use gpui_kit::{
     App, Context, Div, FontWeight, ParentElement, Styled,
     component::{
         Disableable, Icon, Selectable,
         button::{Button, ButtonCustomVariant, ButtonVariants},
     },
-    div, px,
+    px,
 };
 
 use super::{Editor, Zoom};
@@ -192,13 +192,13 @@ fn editor_group() -> Div {
     toolbar_group().flex_none().rounded(px(8.))
 }
 
-fn separator() -> Div {
-    div()
+fn separator() -> gpui_kit::component::separator::Separator {
+    gpui_kit::component::separator::Separator::vertical()
         .w(px(1.))
         .h(px(20.))
         .mx(spacing::S1)
         .flex_none()
-        .bg(use_theme().input_border.rgb())
+        .color(use_theme().input_border.rgb())
 }
 
 pub(super) fn editor_button(id: &'static str, label: &'static str) -> Button {

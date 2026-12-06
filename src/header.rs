@@ -1,35 +1,31 @@
-use gpui::{Div, Stateful, div, prelude::*, transparent_black};
+use gpui_kit::{
+    Div,
+    component::button::{Button, ButtonVariants},
+    div,
+    prelude::*,
+};
 
 use crate::{
-    components::{IconName, TextRole, icon, row, text},
+    components::{IconName, TextRole, button, icon, row, text},
     state::{RouteEnum, ThemeEnum, ThemeState, use_theme},
     theme::{BAR_HEIGHT, CONTROL_RADIUS, RgbExt, control_tokens, toolbar_tokens},
 };
 
-fn toggle_theme_component() -> Stateful<Div> {
-    let theme = use_theme();
-
+fn toggle_theme_component() -> Button {
     let theme_icon_name = match ThemeState::current() {
         ThemeEnum::Dark => IconName::Moon,
         ThemeEnum::Light => IconName::Sun,
     };
-    let theme_icon = icon(theme_icon_name).text_color(theme.foreground.rgb());
 
-    row()
-        .id("toggle-theme")
-        .tab_index(0)
+    button("toggle-theme")
+        .ghost()
         .size(control_tokens::BUTTON_XS)
-        .items_center()
-        .justify_center()
+        .p_0()
         .rounded(CONTROL_RADIUS)
-        .border_2()
-        .border_color(transparent_black())
-        .hover(|style| style.bg(theme.hover.rgb()))
-        .focus(|style| style.border_color(theme.focus.rgb()))
-        .on_click(|_event, _window, cx| {
-            ThemeState::toggle(cx);
-        })
-        .child(theme_icon)
+        .accessibility_label("Alternar tema")
+        .tooltip("Alternar tema")
+        .child(icon(theme_icon_name).text_color(use_theme().foreground.rgb()))
+        .on_click(|_, _, cx| ThemeState::toggle(cx))
 }
 
 fn route_label_component(route: RouteEnum) -> Div {

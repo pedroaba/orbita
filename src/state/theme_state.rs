@@ -5,7 +5,7 @@ use std::{
     path::PathBuf,
 };
 
-use gpui::{App, Window, WindowAppearance};
+use gpui_kit::{App, Window, WindowAppearance};
 
 use crate::theme::{DARK, LIGHT, Theme};
 

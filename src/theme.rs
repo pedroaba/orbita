@@ -4,16 +4,16 @@
     reason = "Os componentes adotam os tokens conforme são implementados"
 )]
 
-use gpui::{FontWeight, Pixels, Rgba, px};
+use gpui_kit::{FontWeight, Pixels, Rgba, px};
 use std::time::Duration;
 
 pub trait RgbExt {
-    fn rgb(self) -> gpui::Rgba;
+    fn rgb(self) -> gpui_kit::Rgba;
 }
 
 impl RgbExt for u32 {
-    fn rgb(self) -> gpui::Rgba {
-        gpui::rgb(self)
+    fn rgb(self) -> gpui_kit::Rgba {
+        gpui_kit::rgb(self)
     }
 }
 
@@ -337,7 +337,7 @@ pub mod motion_tokens {
 
 /// Presets de sombra do Tailwind 4 usados pelo Onix.
 pub mod shadow_tokens {
-    use gpui::{BoxShadow, Hsla, point, px};
+    use gpui_kit::{BoxShadow, Hsla, point, px};
 
     pub const NONE: [BoxShadow; 0] = [];
     pub const XS: [BoxShadow; 1] = [layer(1.0, 2.0, 0.0, 0.05)];

@@ -1,5 +1,5 @@
-use gpui::component::{Disableable, button::ButtonVariants};
-use gpui::{Context, Div, prelude::*, px};
+use gpui_kit::component::{Disableable, button::ButtonVariants};
+use gpui_kit::{Context, Div, prelude::*, px};
 
 use crate::{
     components::{IconName, InputStyle, TextRole, icon, input, row, small_button, text},

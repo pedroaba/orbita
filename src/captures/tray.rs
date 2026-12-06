@@ -1,5 +1,5 @@
 use crate::shortcuts;
-use gpui::{App, Global};
+use gpui_kit::{App, Global};
 use objc2::{AnyThread, DefinedClass};
 use objc2::{
     MainThreadMarker, MainThreadOnly, define_class, rc::Retained, runtime::AnyObject, sel,

@@ -1,6 +1,6 @@
 use std::{ops::Range, sync::LazyLock};
 
-use gpui::{Div, HighlightStyle, SharedString, StyledText, TextAlign, prelude::*, px};
+use gpui_kit::{Div, HighlightStyle, SharedString, StyledText, TextAlign, prelude::*, px};
 use regex::Regex;
 
 use super::text::monospace_font;
@@ -77,7 +77,7 @@ impl CodePreviewContent {
         line_index: usize,
         line: &CodeLine,
         line_numbers: bool,
-        gutter_width: gpui::Pixels,
+        gutter_width: gpui_kit::Pixels,
         wrap: bool,
     ) -> Div {
         let theme = use_theme();
@@ -88,6 +88,7 @@ impl CodePreviewContent {
             .when(line_numbers, |row| {
                 row.child(
                     text(TextRole::Monospace, (line_index + 1).to_string())
+                        .id(("code-line-number", line_index))
                         .w(gutter_width)
                         .flex_none()
                         .pr(spacing::S3)
@@ -108,9 +109,9 @@ impl CodePreviewContent {
                             .pl(spacing::S2)
                     })
                     .child(
-                        gpui::div()
+                        gpui_kit::div()
                             .font_family(monospace_font())
-                            .font_weight(gpui::FontWeight::NORMAL)
+                            .font_weight(gpui_kit::FontWeight::NORMAL)
                             .text_size(px(13.))
                             .line_height(px(20.))
                             .text_color(theme.foreground.rgb())

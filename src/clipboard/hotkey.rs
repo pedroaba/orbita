@@ -2,7 +2,7 @@ use global_hotkey::{
     GlobalHotKeyManager,
     hotkey::{Code, HotKey, Modifiers},
 };
-use gpui::{App, Global};
+use gpui_kit::{App, Global};
 use std::rc::Rc;
 
 use super::{ClipboardHistory, window};

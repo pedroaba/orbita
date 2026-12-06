@@ -2,7 +2,7 @@ mod macos;
 mod settings;
 
 use global_hotkey::{GlobalHotKeyEvent, HotKeyState, hotkey::HotKey};
-use gpui::{AnyWindowHandle, App, Global};
+use gpui_kit::{AnyWindowHandle, App, Global};
 
 use crate::captures::{self, CaptureMode, preferences};
 

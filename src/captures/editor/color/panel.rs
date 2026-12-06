@@ -1,4 +1,4 @@
-use gpui::{
+use gpui_kit::{
     ClipboardItem, Context, Window,
     component::{Selectable, button::ButtonVariants, slider::Slider},
     div,
@@ -81,6 +81,7 @@ impl Render for Picker {
             )
             .children(self.labels().into_iter().enumerate().map(|(i, label)| {
                 row()
+                    .id(("color-channel", i))
                     .items_center()
                     .gap_2()
                     .child(text(TextRole::SmallLabel, label).w(px(72.)).flex_none())

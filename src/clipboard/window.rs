@@ -1,4 +1,4 @@
-use gpui::{
+use gpui_kit::{
     AnyWindowHandle, App, AppContext, Bounds, Global, KeyBinding, WindowBounds, WindowKind,
     WindowOptions, actions, px, size,
 };
@@ -60,7 +60,7 @@ pub(crate) fn open(cx: &mut App) {
         ..Default::default()
     };
 
-    match gpui::open_window(options, cx, |window, cx| {
+    match gpui_kit::open_window(options, cx, |window, cx| {
         crate::state::ThemeState::observe(window);
 
         cx.new(|cx| ClipboardView::new(target, window, cx))

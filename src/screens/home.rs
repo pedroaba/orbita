@@ -1,7 +1,12 @@
-use gpui::{Div, ParentElement, Styled, prelude::*, px};
+use gpui_kit::{
+    Div, ParentElement, Stateful, Styled,
+    component::{Disableable, button::ButtonVariants},
+    prelude::*,
+    px,
+};
 
 use crate::{
-    components::{IconName, TextRole, column, grid, icon, text},
+    components::{IconName, TextRole, button, column, grid, icon, text},
     state::use_theme,
     theme::{RgbExt, spacing},
 };
@@ -12,7 +17,7 @@ struct ApplicationCardComponentProps {
     app_description: &'static str,
 }
 
-fn application_card_component(app: ApplicationCardComponentProps) -> Div {
+fn application_card_component(app: ApplicationCardComponentProps) -> Stateful<Div> {
     let theme = use_theme();
 
     let icon_box = column()
@@ -24,6 +29,8 @@ fn application_card_component(app: ApplicationCardComponentProps) -> Div {
         .child(icon(app.icon_name).text_color(theme.accent.rgb()));
 
     column()
+        .id(app.app_name)
+        .whitespace_normal()
         .h(px(188.0))
         .border_1()
         .border_color(theme.border.rgb())
@@ -71,28 +78,33 @@ pub(crate) fn home_screen(captures_enabled: bool) -> Div {
                             app_name: "RSX",
                             app_description: "Capture e anote a tela, uma região ou uma janela.",
                         }).child(text(TextRole::Metadata, status).mt(spacing::S1)))
-                        .child(application_card_component(ApplicationCardComponentProps {
-                            icon_name: IconName::Clipboard,
-                            app_name: "ClipX",
-                            app_description: "Reutilize textos, links e imagens copiadas.",
-                        })
-                            .id("open-clipx")
-                            .tab_index(0)
-                            .when(cfg!(target_os = "macos"), |card| card
-                                .cursor_pointer()
-                                .hover(|style| style.border_color(use_theme().focus.rgb()))
-                                .on_click(|_, _, cx| {
-                                    #[cfg(target_os = "macos")]
-                                    crate::clipboard::open(cx);
-
-                                    #[cfg(not(target_os = "macos"))]
-                                    let _ = cx;
-                                }))
-                            .child(text(TextRole::Metadata, if cfg!(target_os = "macos") {
-                                "Abrir pesquisa · ⌘⇧V"
-                            } else {
-                                "Disponível no macOS"
-                            }).mt(spacing::S1)))
+                        .child(button("open-clipx")
+                            .ghost()
+                            .accessibility_label("Abrir ClipX")
+                            .disabled(!cfg!(target_os = "macos"))
+                            .w_full()
+                            .h(px(188.))
+                            .p_0()
+                            .border_0()
+                            .on_click(|_, _, cx| {
+                                #[cfg(target_os = "macos")]
+                                crate::clipboard::open(cx);
+                                #[cfg(not(target_os = "macos"))]
+                                let _ = cx;
+                            })
+                            .child(application_card_component(ApplicationCardComponentProps {
+                                icon_name: IconName::Clipboard,
+                                app_name: "ClipX",
+                                app_description: "Reutilize textos, links e imagens copiadas.",
+                            }).w_full()
+                                .when(cfg!(target_os = "macos"), |card| card
+                                    .cursor_pointer()
+                                    .hover(|style| style.border_color(use_theme().focus.rgb())))
+                                .child(text(TextRole::Metadata, if cfg!(target_os = "macos") {
+                                    "Abrir pesquisa · ⌘⇧V"
+                                } else {
+                                    "Disponível no macOS"
+                                }).mt(spacing::S1))))
                         .child(application_card_component(ApplicationCardComponentProps {
                             icon_name: IconName::Cloud,
                             app_name: "DriX",
