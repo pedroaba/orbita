@@ -198,17 +198,20 @@ fn main() {
         })
         .ok();
 
+    let demo = std::env::args().any(|arg| arg == "--rsx-demo");
     let app = gpui::application().with_assets(assets::AppAssets);
 
     #[cfg(target_os = "macos")]
-    app.on_reopen(open_orbita);
-    app.run(|cx: &mut App| {
+    if !demo {
+        app.on_reopen(open_orbita);
+    }
+    app.run(move |cx: &mut App| {
         gpui::init(cx);
         ThemeState::init(cx);
         kit_theme::init(cx);
         #[cfg(target_os = "macos")]
         telemetry::init_ui(cx);
-        captures::init(cx);
+        captures::init(cx, demo);
         #[cfg(target_os = "macos")]
         shortcuts::init(cx);
         cx.on_action(|_: &Quit, cx| captures::quit(cx));
@@ -241,17 +244,24 @@ fn main() {
         };
 
         #[cfg(target_os = "macos")]
-        let menus = captures::menus::build(app_menu, cx);
+        let menus = if demo {
+            vec![app_menu]
+        } else {
+            captures::menus::build(app_menu, cx)
+        };
 
         #[cfg(target_os = "macos")]
-        clipboard::init(cx);
+        if !demo {
+            clipboard::init(cx);
+        }
 
         #[cfg(not(target_os = "macos"))]
         let menus = vec![app_menu];
         cx.set_menus(menus);
 
-        open_orbita(cx);
-        let demo = std::env::args().any(|arg| arg == "--rsx-demo");
+        if !demo {
+            open_orbita(cx);
+        }
         captures::finish_startup(demo, cx);
     });
 }

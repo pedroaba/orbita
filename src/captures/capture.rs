@@ -21,6 +21,11 @@ impl Storage {
         // another instance's captures. Never follow a substituted root symlink.
         let uid = unsafe { libc::getuid() };
         let root = std::env::temp_dir().join(format!("com.pedroaba.orbita.rsx-{uid}"));
+        Self::open_at(root)
+    }
+
+    fn open_at(root: PathBuf) -> Result<Self, String> {
+        let uid = unsafe { libc::getuid() };
         let mut builder = fs::DirBuilder::new();
         builder.mode(0o700);
         match builder.create(&root) {
@@ -98,4 +103,19 @@ pub(super) fn run(mode: CaptureMode, root: &Path) -> Result<Option<Vec<u8>>, Str
         return Ok(None);
     }
     Err(format!("O macOS não conseguiu capturar a tela. {error}"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Storage;
+
+    #[test]
+    fn capture_storage_can_retry_after_the_other_instance_exits() {
+        let directory = tempfile::tempdir().unwrap();
+        let root = directory.path().join("captures");
+        let owner = Storage::open_at(root.clone()).unwrap();
+        assert!(Storage::open_at(root.clone()).is_err());
+        drop(owner);
+        assert!(Storage::open_at(root).is_ok());
+    }
 }

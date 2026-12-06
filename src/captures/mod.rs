@@ -77,10 +77,10 @@ pub(crate) fn enabled(cx: &App) -> bool {
     AVAILABLE && cx.global::<CapturesEnabled>().0
 }
 
-pub(crate) fn init(cx: &mut App) {
+pub(crate) fn init(cx: &mut App, demo: bool) {
     cx.set_global(CapturesWindow::default());
-    let enabled =
-        !preferences::read(ENABLED_PREFERENCE).is_ok_and(|value| value.trim() == "disabled");
+    let enabled = !demo
+        && !preferences::read(ENABLED_PREFERENCE).is_ok_and(|value| value.trim() == "disabled");
     cx.set_global(CapturesEnabled(enabled));
     editor::bind_keys(cx);
     #[cfg(target_os = "macos")]
@@ -88,7 +88,9 @@ pub(crate) fn init(cx: &mut App) {
         termination::install();
         workflow::init(cx);
         permission::init(cx);
-        tray::init(cx);
+        if !demo {
+            tray::init(cx);
+        }
         cx.on_window_closed(|cx, id| {
             appearance::on_closed(cx, id);
             if editor_window(cx).is_some_and(|(handle, _)| handle.window_id() == id) {

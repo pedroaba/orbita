@@ -22,12 +22,13 @@ struct Session {
 
 impl Global for Session {}
 
-struct CaptureStorage(Result<capture::Storage, String>);
+#[derive(Default)]
+struct CaptureStorage(Option<capture::Storage>);
 impl Global for CaptureStorage {}
 
 pub(super) fn init(cx: &mut App) {
     cx.set_global(Session::default());
-    cx.set_global(CaptureStorage(capture::Storage::open()));
+    cx.set_global(CaptureStorage::default());
 }
 
 pub(super) fn is_busy(cx: &App) -> bool {
@@ -51,11 +52,6 @@ pub(crate) fn start(mode: CaptureMode, cx: &mut App) {
     if !super::enabled(cx) || is_busy(cx) {
         return;
     }
-    if let Err(error) = &cx.global::<CaptureStorage>().0 {
-        let error = error.clone();
-        alert("Não foi possível iniciar a captura", &error, cx);
-        return;
-    }
     tracing::info!(?mode, "capture.requested");
     permission::authorize_capture(cx, move |cx| start_authorized(mode, cx));
 }
@@ -63,6 +59,18 @@ pub(crate) fn start(mode: CaptureMode, cx: &mut App) {
 fn start_authorized(mode: CaptureMode, cx: &mut App) {
     if !super::enabled(cx) || is_busy(cx) {
         return;
+    }
+    // Acquire only when capturing. A preview must not reserve the real app's
+    // storage; a transient conflict must be retryable after the owner exits.
+    let storage = &mut cx.global_mut::<CaptureStorage>().0;
+    if storage.is_none() {
+        match capture::Storage::open() {
+            Ok(opened) => *storage = Some(opened),
+            Err(error) => {
+                alert("Não foi possível iniciar a captura", &error, cx);
+                return;
+            }
+        }
     }
     if let Some((handle, editor)) = super::editor_window(cx)
         && handle
@@ -85,8 +93,7 @@ fn start_authorized(mode: CaptureMode, cx: &mut App) {
 }
 
 fn run(mode: CaptureMode, previous: Option<AnyWindowHandle>, cx: &mut App) {
-    let storage = cx.global::<CaptureStorage>();
-    let Ok(storage) = &storage.0 else {
+    let Some(storage) = &cx.global::<CaptureStorage>().0 else {
         return;
     };
     let root = storage.root.clone();

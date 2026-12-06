@@ -7,11 +7,11 @@ use gpui::{
     div, px,
 };
 
-use super::Editor;
+use super::{Editor, toolbar::editor_button};
 use crate::{
-    components::{TextRole, row, text, toolbar_button},
+    components::{TextRole, row, text},
     state::use_theme,
-    theme::{RgbExt, spacing},
+    theme::RgbExt,
 };
 pub(super) use picker::{ColorEvent, Picker};
 
@@ -22,7 +22,7 @@ impl Editor {
         row()
             .items_center()
             .gap_1()
-            .child(text(TextRole::Metadata, "Cor"))
+            .child(text(TextRole::Body, "Cor"))
             .child(
                 Popover::new("rsx-color-picker")
                     .anchor(Anchor::TopLeft)
@@ -32,15 +32,15 @@ impl Editor {
                         cx.notify();
                     }))
                     .trigger(
-                        toolbar_button("stroke-color", "Cor do traço")
+                        editor_button("stroke-color", "Cor do traço")
                             .ghost()
                             .label("")
                             .accessibility_label("Cor do traço")
                             .child(
                                 div()
-                                    .size(px(16.))
-                                    .rounded(spacing::S1)
-                                    .border_1()
+                                    .size(px(22.))
+                                    .rounded(px(11.))
+                                    .border_2()
                                     .border_color(theme.input_border.rgb())
                                     .bg(to_color(self.style.color)),
                             ),

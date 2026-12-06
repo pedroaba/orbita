@@ -169,6 +169,9 @@ pub(super) fn init(cx: &mut App) {
 }
 
 pub(super) fn sync(cx: &App) {
+    if !cx.has_global::<Tray>() {
+        return;
+    }
     let tray = cx.global::<Tray>();
     let enabled = super::enabled(cx);
     let ready = enabled && !workflow::is_busy(cx);

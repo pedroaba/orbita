@@ -1,7 +1,10 @@
 use gpui::{
-    Context, Div, ParentElement, Styled,
-    component::{Disableable, Selectable, button::ButtonVariants},
-    px,
+    App, Context, Div, FontWeight, ParentElement, Styled,
+    component::{
+        Disableable, Icon, Selectable,
+        button::{Button, ButtonCustomVariant, ButtonVariants},
+    },
+    div, px,
 };
 
 use super::{Editor, Zoom};
@@ -9,7 +12,7 @@ use crate::{
     captures::document::Tool,
     components::{IconName, TextRole, icon, row, text, toolbar_button, toolbar_group},
     state::use_theme,
-    theme::{BAR_HEIGHT, RgbExt, spacing},
+    theme::{RgbExt, spacing},
 };
 
 impl Editor {
@@ -17,12 +20,12 @@ impl Editor {
         let theme = use_theme();
         let ready = !self.busy && !self.confirming;
         row()
-            .h(BAR_HEIGHT)
+            .h(px(56.))
             .flex_none()
             .items_center()
             .justify_between()
             .pl(if cfg!(target_os = "macos") {
-                px(94.)
+                px(108.)
             } else {
                 spacing::S4
             })
@@ -34,14 +37,15 @@ impl Editor {
                     .items_center()
                     .gap_2()
                     .child(icon(IconName::Screenshot).text_color(theme.foreground.rgb()))
-                    .child(text(TextRole::Label, "Editar captura")),
+                    .child(text(TextRole::Label, "Editar captura").text_size(px(16.))),
             )
             .child(
                 row()
                     .items_center()
                     .gap_2()
                     .child(
-                        toolbar_button("Copiar PNG", "Copiar PNG")
+                        editor_button("Copiar PNG", "Copiar PNG")
+                            .icon(Icon::default().path("copy.svg"))
                             .outline()
                             .disabled(!ready)
                             .on_click(cx.listener(|editor, _, window, cx| {
@@ -49,7 +53,8 @@ impl Editor {
                             })),
                     )
                     .child(
-                        toolbar_button("Salvar PNG…", "Salvar PNG…")
+                        editor_button("Salvar PNG…", "Salvar PNG…")
+                            .icon(Icon::default().path("arrow_download.svg"))
                             .primary()
                             .disabled(!ready)
                             .on_click(
@@ -72,17 +77,19 @@ impl Editor {
             .border_b_1()
             .border_color(theme.border.rgb())
             .child(
-                toolbar_group()
+                editor_group()
                     .gap_1()
                     .child(
-                        toolbar_button("Desfazer", "Desfazer")
-                            .ghost()
+                        editor_button("Desfazer", "Desfazer")
+                            .icon(Icon::default().path("arrow_undo.svg"))
+                            .custom(selection_style(cx))
                             .disabled(!ready || !doc.can_undo())
                             .on_click(cx.listener(|editor, _, _, cx| editor.undo(cx))),
                     )
                     .child(
-                        toolbar_button("Refazer", "Refazer")
-                            .ghost()
+                        editor_button("Refazer", "Refazer")
+                            .icon(Icon::default().path("arrow_redo.svg"))
+                            .custom(selection_style(cx))
                             .disabled(!ready || !doc.can_redo())
                             .on_click(cx.listener(|editor, _, _, cx| editor.redo(cx))),
                     ),
@@ -92,9 +99,9 @@ impl Editor {
 
     fn annotation_controls(&self, ready: bool, cx: &mut Context<Self>) -> Div {
         let tools = [
-            (Tool::Arrow, "Seta"),
-            (Tool::Rectangle, "Retângulo"),
-            (Tool::Freehand, "Livre"),
+            (Tool::Arrow, "Seta", "cursor.svg"),
+            (Tool::Rectangle, "Retângulo", "rectangle_landscape.svg"),
+            (Tool::Freehand, "Livre", "pen.svg"),
         ];
         row()
             .items_center()
@@ -103,12 +110,14 @@ impl Editor {
             .gap_x(spacing::S3)
             .gap_y(spacing::S1)
             .child(
-                toolbar_group()
+                editor_group()
                     .gap_1()
-                    .children(tools.into_iter().map(|(tool, label)| {
-                        toolbar_button(label, label)
-                            .ghost()
+                    .children(tools.into_iter().map(|(tool, label, path)| {
+                        editor_button(label, label)
+                            .icon(Icon::default().path(path))
+                            .custom(selection_style(cx))
                             .selected(self.tool == tool)
+                            .toggled(self.tool == tool)
                             .disabled(!ready)
                             .on_click(cx.listener(move |editor, _, _, cx| {
                                 editor.tool = tool;
@@ -117,18 +126,23 @@ impl Editor {
                     })),
             )
             .child(
-                toolbar_group()
+                editor_group()
                     .items_center()
                     .gap_1()
                     .child(self.color_controls(cx))
-                    .child(text(TextRole::Metadata, "Traço"))
+                    .child(separator())
+                    .child(text(TextRole::Body, "Traço"))
                     .children(
                         [(2., "2"), (4., "4"), (8., "8"), (12., "12")]
                             .into_iter()
                             .map(|(width, label)| {
-                                toolbar_button(label, label)
-                                    .ghost()
+                                editor_button(label, label)
+                                    .custom(selection_style(cx))
                                     .selected(self.style.width == width)
+                                    .toggled(self.style.width == width)
+                                    .accessibility_label(format!(
+                                        "Espessura do traço: {label} pixels"
+                                    ))
                                     .disabled(!ready)
                                     .on_click(cx.listener(move |editor, _, _, cx| {
                                         editor.style.width = width;
@@ -140,31 +154,64 @@ impl Editor {
     }
 
     fn zoom_controls(&self, cx: &mut Context<Self>) -> Div {
-        toolbar_group()
+        editor_group()
             .gap_1()
             .child(
-                toolbar_button("Ajustar", "Ajustar")
-                    .ghost()
+                editor_button("Ajustar", "Ajustar")
+                    .custom(selection_style(cx))
                     .selected(matches!(self.zoom, Zoom::Fit))
                     .on_click(cx.listener(|editor, _, _, cx| editor.set_zoom(Zoom::Fit, cx))),
             )
             .child(
-                toolbar_button("100%", "100%")
-                    .ghost()
+                editor_button("100%", "100%")
+                    .custom(selection_style(cx))
                     .selected(matches!(self.zoom, Zoom::Scale(1.)))
                     .on_click(cx.listener(|editor, _, _, cx| editor.set_zoom(Zoom::Scale(1.), cx))),
             )
+            .child(separator())
             .child(
-                toolbar_button("−", "−")
-                    .ghost()
+                editor_button("−", "")
+                    .icon(Icon::default().path("subtract.svg"))
+                    .custom(selection_style(cx))
                     .accessibility_label("Diminuir zoom")
                     .on_click(cx.listener(|editor, _, _, cx| editor.zoom_by(0.8, cx))),
             )
+            .child(separator())
             .child(
-                toolbar_button("+", "+")
-                    .ghost()
+                editor_button("+", "")
+                    .icon(Icon::default().path("add.svg"))
+                    .custom(selection_style(cx))
                     .accessibility_label("Aumentar zoom")
                     .on_click(cx.listener(|editor, _, _, cx| editor.zoom_by(1.25, cx))),
             )
     }
+}
+
+/// Keep each control family together when the toolbar wraps in a small window.
+fn editor_group() -> Div {
+    toolbar_group().flex_none().rounded(px(8.))
+}
+
+fn separator() -> Div {
+    div()
+        .w(px(1.))
+        .h(px(20.))
+        .mx(spacing::S1)
+        .flex_none()
+        .bg(use_theme().input_border.rgb())
+}
+
+pub(super) fn editor_button(id: &'static str, label: &'static str) -> Button {
+    toolbar_button(id, label)
+        .h(px(32.))
+        .text_size(px(16.))
+        .font_weight(FontWeight::NORMAL)
+}
+
+fn selection_style(cx: &App) -> ButtonCustomVariant {
+    let theme = use_theme();
+    ButtonCustomVariant::new(cx)
+        .foreground(theme.foreground.rgb().into())
+        .hover(theme.hover.rgb().into())
+        .active(theme.input_border.rgb().into())
 }

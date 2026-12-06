@@ -55,8 +55,7 @@ impl Editor {
                             #[cfg(target_os = "macos")]
                             let _parent = worker_trace.attach();
                             #[cfg(target_os = "macos")]
-                            let _operation =
-                                crate::telemetry::Operation::start("export.render");
+                            let _operation = crate::telemetry::Operation::start("export.render");
                             let bytes = png::render(&original, &annotations)?;
                             match path {
                                 Some(path) => {
