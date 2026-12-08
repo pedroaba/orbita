@@ -34,6 +34,7 @@ impl Editor {
                     .trigger(
                         editor_button("stroke-color", "Cor do traço")
                             .ghost()
+                            .p_0()
                             .label("")
                             .accessibility_label("Cor do traço")
                             .child(

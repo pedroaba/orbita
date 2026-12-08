@@ -39,29 +39,23 @@ impl Render for Picker {
                     .items_center()
                     .gap_1()
                     .child(input(&self.hex, InputStyle::Compact).w(px(104.)))
-                    .child(
-                        small_button("copy-color-hex")
-                            .label("Copiar HEX")
-                            .ghost()
-                            .on_click(cx.listener(|picker, _, _, cx| {
-                                cx.write_to_clipboard(ClipboardItem::new_string(format!(
-                                    "#{}",
-                                    color_math::hex(picker.rgba, false)
-                                )));
-                                picker.message = Some("HEX copiado.".into());
-                                cx.notify();
-                            })),
-                    )
+                    .child(small_button("copy-color-hex").label("Copiar HEX").on_click(
+                        cx.listener(|picker, _, _, cx| {
+                            cx.write_to_clipboard(ClipboardItem::new_string(format!(
+                                "#{}",
+                                color_math::hex(picker.rgba, false)
+                            )));
+                            picker.message = Some("HEX copiado.".into());
+                            cx.notify();
+                        }),
+                    ))
                     .when(cfg!(target_os = "macos"), |row| {
-                        row.child(
-                            small_button("sample-color")
-                                .label("Conta-gotas")
-                                .ghost()
-                                .on_click(cx.listener(|_, _, window, cx| {
-                                    cx.emit(ColorEvent::Open(false));
-                                    super::sample(cx.entity().downgrade(), window, cx);
-                                })),
-                        )
+                        row.child(small_button("sample-color").label("Conta-gotas").on_click(
+                            cx.listener(|_, _, window, cx| {
+                                cx.emit(ColorEvent::Open(false));
+                                super::sample(cx.entity().downgrade(), window, cx);
+                            }),
+                        ))
                     }),
             )
             .child(
@@ -109,6 +103,8 @@ impl Render for Picker {
                     .child(
                         small_button("add-color")
                             .ghost()
+                            .size(px(32.))
+                            .p_0()
                             .label("+")
                             .accessibility_label("Salvar cor na coleção")
                             .on_click(cx.listener(|picker, _, _, cx| {
@@ -124,7 +120,7 @@ impl Render for Picker {
             .child(
                 column()
                     .id("color-collection")
-                    .h(px(26. * colors.len().div_ceil(5).clamp(1, 3) as f32))
+                    .h(px(36. * colors.len().div_ceil(5).clamp(1, 3) as f32))
                     .overflow_y_scroll()
                     .child(
                         grid(5)
@@ -132,6 +128,8 @@ impl Render for Picker {
                             .children(colors.iter().copied().enumerate().map(|(index, color)| {
                                 small_button(("saved-color", index))
                                     .ghost()
+                                    .h(px(32.))
+                                    .p_0()
                                     .accessibility_label(format!(
                                         "Selecionar #{}",
                                         color_math::hex(color, true)

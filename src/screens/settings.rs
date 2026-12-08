@@ -1,11 +1,15 @@
+pub(super) mod pages;
+pub(crate) use pages::{SettingsAction, SettingsSection};
+
 use std::rc::Rc;
 
 use gpui_kit::{App, Div, Window, prelude::*, px};
 
 use crate::{
-    components::{IconName, TextRole, column, divider, icon, row, switch, text},
+    components::{IconName, TextRole, column, icon, row, switch, text},
     login_startup::{self, LoginStatus},
-    state::use_theme,
+    preferences::Preferences,
+    state::{ThemePreference, ThemeState, use_theme},
     theme::{CARD_RADIUS, RgbExt, control_tokens, spacing},
 };
 
@@ -28,7 +32,14 @@ struct ApplicationState {
 pub(crate) struct SettingsState {
     applications: [ApplicationState; APPLICATIONS.len()],
     application_error: Option<String>,
-    pub(crate) automatic_updates_enabled: bool,
+    pub(crate) section: SettingsSection,
+    clipx_section: pages::ClipXSection,
+    pub(crate) draft: Preferences,
+    saved: Preferences,
+    pub(crate) draft_theme: ThemePreference,
+    saved_theme: ThemePreference,
+    pub(crate) message: Option<String>,
+    pub(crate) message_error: bool,
     login_startup_status: Option<LoginStatus>,
     login_startup_error: bool,
 }
@@ -40,7 +51,14 @@ impl SettingsState {
                 enabled: index != CAPTURES_INDEX || crate::captures::enabled(cx),
             }),
             application_error: None,
-            automatic_updates_enabled: true,
+            section: SettingsSection::General,
+            clipx_section: pages::ClipXSection::default(),
+            draft: cx.global::<Preferences>().clone(),
+            saved: cx.global::<Preferences>().clone(),
+            draft_theme: ThemeState::preference(),
+            saved_theme: ThemeState::preference(),
+            message: None,
+            message_error: false,
             login_startup_status: None,
             login_startup_error: false,
         }
@@ -58,6 +76,53 @@ impl SettingsState {
             }
         }
         self.applications[index].enabled = enabled;
+    }
+
+    pub(crate) fn dirty(&self) -> bool {
+        self.draft != self.saved || self.draft_theme != self.saved_theme
+    }
+
+    pub(crate) fn sync_theme(&mut self) {
+        if self.draft_theme == self.saved_theme {
+            self.saved_theme = ThemeState::preference();
+            self.draft_theme = self.saved_theme;
+        }
+    }
+
+    pub(crate) fn enter(&mut self) {
+        self.sync_theme();
+        self.refresh_login_startup();
+    }
+
+    pub(crate) fn discard(&mut self) {
+        self.draft = self.saved.clone();
+        self.draft_theme = self.saved_theme;
+        self.message = None;
+    }
+
+    pub(crate) fn apply(&mut self, cx: &mut App) -> bool {
+        let previous_theme = ThemeState::preference();
+        let result = ThemeState::apply(self.draft_theme, cx)
+            .map_err(|error| format!("Não foi possível salvar o tema: {error}"))
+            .and_then(|()| self.draft.save());
+        if let Err(error) = result {
+            let rollback = ThemeState::apply(previous_theme, cx);
+            self.message = Some(match rollback {
+                Ok(()) => error,
+                Err(rollback) => {
+                    format!("{error} Não foi possível restaurar o tema anterior: {rollback}")
+                }
+            });
+            self.message_error = true;
+            return false;
+        }
+        self.saved = self.draft.clone();
+        self.saved_theme = self.draft_theme;
+        cx.set_global(self.saved.clone());
+        cx.refresh_windows();
+        self.message = Some("Preferências aplicadas.".into());
+        self.message_error = false;
+        true
     }
 
     pub(crate) fn refresh_login_startup(&mut self) {
@@ -117,88 +182,6 @@ pub(crate) fn apps_screen(
                         text(TextRole::SmallLabel, error).text_color(theme.error.rgb())
                     }),
                 ),
-        )
-}
-
-pub(crate) fn settings_screen(
-    settings: &SettingsState,
-    on_application_change: impl Fn(usize, bool, &mut Window, &mut App) + 'static,
-    on_automatic_updates_change: impl Fn(bool, &mut Window, &mut App) + 'static,
-    on_login_startup_change: impl Fn(bool, &mut Window, &mut App) + 'static,
-) -> Div {
-    let theme = use_theme();
-
-    column()
-        .flex_1()
-        .px(spacing::S10)
-        .pt(px(45.0))
-        .child(
-            column()
-                .gap(spacing::S2_5)
-                .child(text(TextRole::PageTitle, "Configurações"))
-                .child(text(
-                    TextRole::PageSubtitle,
-                    "Gerencie os apps, as atualizações e a inicialização do Órbita.",
-                )),
-        )
-        .child(
-            column()
-                .mt(spacing::S7)
-                .gap(spacing::S3_5)
-                .child(text(TextRole::SectionTitle, "Aplicativos"))
-                .child(application_list(settings, on_application_change))
-                .children(
-                    settings.application_error.clone().map(|error| {
-                        text(TextRole::SmallLabel, error).text_color(theme.error.rgb())
-                    }),
-                ),
-        )
-        .child(
-            column()
-                .mt(px(22.0))
-                .rounded(CARD_RADIUS)
-                .border_1()
-                .border_color(theme.border.rgb())
-                .bg(theme.background.rgb())
-                .child(preference_row(
-                    "Verificar atualizações automaticamente",
-                    "Ao iniciar o Órbita, quando a verificação estiver disponível.",
-                    false,
-                    switch(
-                        "automatic-updates",
-                        "Verificar atualizações automaticamente",
-                        settings.automatic_updates_enabled,
-                        true,
-                        on_automatic_updates_change,
-                    ),
-                ))
-                .when(login_startup::is_supported(), |panel| {
-                    let description = match settings.login_startup_status {
-                        None => "Não foi possível ler a configuração de início de sessão.",
-                        Some(_) if settings.login_startup_error => {
-                            "Não foi possível salvar a alteração. Tente novamente."
-                        }
-                        Some(LoginStatus::RequiresApproval) => {
-                            "Autorize o Órbita em Ajustes do Sistema › Geral › Itens de Início."
-                        }
-                        Some(_) => "Abra o Órbita automaticamente ao entrar no macOS.",
-                    };
-                    panel.child(divider()).child(preference_row(
-                        "Iniciar com o macOS",
-                        description,
-                        settings.login_startup_error || settings.login_startup_status.is_none(),
-                        switch(
-                            "login-startup",
-                            "Iniciar com o macOS",
-                            matches!(
-                                settings.login_startup_status,
-                                Some(LoginStatus::Enabled | LoginStatus::RequiresApproval)
-                            ),
-                            settings.login_startup_status.is_some(),
-                            on_login_startup_change,
-                        ),
-                    ))
-                }),
         )
 }
 
@@ -288,38 +271,4 @@ fn application_list(
                         )
                 }),
         )
-}
-
-fn preference_row(
-    title: &'static str,
-    description: &'static str,
-    error: bool,
-    control: impl IntoElement,
-) -> impl IntoElement {
-    let theme = use_theme();
-    let color = if error {
-        theme.error
-    } else {
-        theme.muted_foreground
-    };
-
-    row()
-        .id(title)
-        .h(spacing::S14)
-        .items_center()
-        .justify_between()
-        .pl(px(15.0))
-        .pr(px(11.0))
-        .child(
-            column()
-                .gap(px(3.0))
-                .child(text(TextRole::Label, title))
-                .child(
-                    text(TextRole::SmallLabel, description)
-                        .font_weight(crate::theme::typography_tokens::NORMAL)
-                        .line_height(px(19.0))
-                        .text_color(color.rgb()),
-                ),
-        )
-        .child(control)
 }

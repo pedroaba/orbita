@@ -48,6 +48,7 @@ pub(crate) fn nav_item(
                 .selected(active)
                 .w_full()
                 .h(control_tokens::BUTTON_DEFAULT)
+                .py_0()
                 .px(spacing::S1_5)
                 .rounded(CONTROL_RADIUS)
                 .border_2()

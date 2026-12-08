@@ -114,3 +114,7 @@ Caminhos relativos à raiz da cópia fornecida do Onix. A referência central é
 | Estrutura e janela | `src-tauri/tauri.conf.json`, `src-tauri/tauri.macos.conf.json`, `src/app/(workspace)/_components/workspace.tsx`, `src/app/(workspace)/_components/explorer-panel.tsx`, `src/components/layout/` |
 | Explorador e estados | `src/components/file-browser/`, `src/hooks/use-virtual-file-rows.ts`, `src/app/(workspace)/_components/provider-feedback.tsx` |
 | Controles e iconografia | `src/components/ui/`, `src/components/action-button.tsx`, `src/components/modal.tsx`, `src/components/provider-card.tsx`, `src/components/icon.tsx`, `src/components/icons/`, `assets/icons/fluent/SOURCE.md`, `assets/onix-icon.svg` |
+
+## Botões no Órbita
+
+Os componentes compartilhados do Órbita adotam as proporções do Button do shadcn: tamanho padrão de 36 px, compacto de 32 px, ícones em botão quadrado de 36 px, texto de 14 px e peso 500. O espaçamento horizontal é de 16 px no padrão e 12 px no compacto, com raio de 6 px. A variante default das ações comuns é preenchida com a cor primária do Órbita; no gpui-kit, essa apresentação corresponde a `ButtonVariant::Primary`. Botões que exibem somente ícones usam `Ghost`: fundo transparente em repouso e ícone na cor de texto do tema, com realce discreto no hover e no foco. Navegação e controles de seleção mantêm variantes apropriadas ao estado, enquanto exclusão usa a variante de perigo.

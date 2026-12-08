@@ -64,12 +64,15 @@ impl CodePreviewContent {
     }
 
     /// Build line elements; the caller owns scrolling and surrounding controls.
-    pub(crate) fn render_lines(&self, wrap: bool, line_numbers: bool) -> Vec<Div> {
-        let gutter_width = px((self.lines.len().max(1).ilog10() + 1) as f32 * 8. + 24.);
+    pub(crate) fn render_lines(&self, wrap: bool, line_numbers: bool, font_size: u8) -> Vec<Div> {
+        let gutter_width =
+            px((self.lines.len().max(1).ilog10() + 1) as f32 * font_size as f32 * 0.62 + 24.);
         self.lines
             .iter()
             .enumerate()
-            .map(|(index, line)| Self::render_line(index, line, line_numbers, gutter_width, wrap))
+            .map(|(index, line)| {
+                Self::render_line(index, line, line_numbers, gutter_width, wrap, font_size)
+            })
             .collect()
     }
 
@@ -79,8 +82,11 @@ impl CodePreviewContent {
         line_numbers: bool,
         gutter_width: gpui_kit::Pixels,
         wrap: bool,
+        font_size: u8,
     ) -> Div {
         let theme = use_theme();
+        let text_size = px(font_size as f32);
+        let line_height = px(font_size as f32 + 7.);
         row()
             .w_full()
             .flex_none()
@@ -89,18 +95,19 @@ impl CodePreviewContent {
                 row.child(
                     text(TextRole::Monospace, (line_index + 1).to_string())
                         .id(("code-line-number", line_index))
+                        .text_size(text_size)
                         .w(gutter_width)
                         .flex_none()
                         .pr(spacing::S3)
                         .text_align(TextAlign::Right)
-                        .line_height(px(20.)),
+                        .line_height(line_height),
                 )
             })
             .child(
                 column()
                     .flex_1()
                     .min_w_0()
-                    .min_h(px(20.))
+                    .min_h(line_height)
                     .pl(spacing::S0)
                     .when(line_numbers, |column| {
                         column
@@ -112,8 +119,8 @@ impl CodePreviewContent {
                         gpui_kit::div()
                             .font_family(monospace_font())
                             .font_weight(gpui_kit::FontWeight::NORMAL)
-                            .text_size(px(13.))
-                            .line_height(px(20.))
+                            .text_size(text_size)
+                            .line_height(line_height)
                             .text_color(theme.foreground.rgb())
                             .when(wrap, |text| text.whitespace_normal())
                             .when(!wrap, |text| text.whitespace_nowrap())

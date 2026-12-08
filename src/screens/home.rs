@@ -98,7 +98,6 @@ pub(crate) fn home_screen(captures_enabled: bool) -> Div {
                                 app_description: "Reutilize textos, links e imagens copiadas.",
                             }).w_full()
                                 .when(cfg!(target_os = "macos"), |card| card
-                                    .cursor_pointer()
                                     .hover(|style| style.border_color(use_theme().focus.rgb())))
                                 .child(text(TextRole::Metadata, if cfg!(target_os = "macos") {
                                     "Abrir pesquisa · ⌘⇧V"

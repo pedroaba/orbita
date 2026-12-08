@@ -6,7 +6,6 @@ use crate::assets::ORBITA_LOGO;
 use crate::components::{TextRole, button, column, text};
 use crate::state::use_theme;
 use crate::theme::{self, RgbExt};
-use gpui_kit::component::button::ButtonVariants;
 
 pub(crate) fn open(cx: &mut App) {
     if let Some(about) = cx
@@ -75,16 +74,14 @@ impl Render for AboutView {
             )
             .child(
                 button("close-about")
-                    .ghost()
                     .w_full()
                     .accessibility_label("Fechar")
                     .items_center()
                     .justify_center()
-                    .h(theme::CONTROL_HEIGHT)
+                    .h(theme::control_tokens::BUTTON_DEFAULT)
                     .rounded(theme::CONTROL_RADIUS)
-                    .bg(theme.card.rgb())
                     .on_click(|_, window, _| window.remove_window())
-                    .child(text(TextRole::SmallLabel, "Fechar")),
+                    .label("Fechar"),
             )
     }
 }

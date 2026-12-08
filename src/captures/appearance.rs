@@ -96,7 +96,6 @@ impl Render for Appearance {
                         .gap_2()
                         .child(
                             button("cancel-appearance")
-                                .ghost()
                                 .label("Cancelar")
                                 .on_click(|_, window, _| window.remove_window()),
                         )

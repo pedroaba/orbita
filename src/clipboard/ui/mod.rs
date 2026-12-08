@@ -12,6 +12,7 @@ use gpui_kit::{
 
 use crate::{
     components::column,
+    preferences::Preferences,
     state::use_theme,
     theme::{CARD_RADIUS, RgbExt},
 };
@@ -55,7 +56,11 @@ impl ClipboardView {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
-        let session = cx.global::<SearchSession>().clone();
+        let session = if cx.global::<Preferences>().keep_search {
+            cx.global::<SearchSession>().clone()
+        } else {
+            SearchSession::default()
+        };
         let search = cx.new(|cx| {
             InputState::new(window, cx)
                 .placeholder("Pesquisar histórico…")
@@ -80,10 +85,16 @@ impl ClipboardView {
         cx.observe_global::<ClipboardHistory>(|view, cx| view.refresh(cx))
             .detach();
 
+        cx.observe_global::<Preferences>(|view, cx| {
+            view.preview_cache = None;
+            cx.notify();
+        })
+        .detach();
+
         cx.observe_window_activation(window, |_, window, cx| {
-            if !window.is_window_active() {
-                window.defer(cx, |window, _| {
-                    if !window.is_window_active() {
+            if !window.is_window_active() && cx.global::<Preferences>().hide_on_blur {
+                window.defer(cx, |window, cx| {
+                    if !window.is_window_active() && cx.global::<Preferences>().hide_on_blur {
                         window.remove_window();
                     }
                 });
@@ -295,29 +306,27 @@ impl Render for ClipboardView {
             }))
             .child(self.render_search(cx))
             .child(self.render_feedback(cx))
-            .child(
-                column()
-                    .flex_1()
-                    .min_h_0()
-                    .overflow_hidden()
-                    .child(if self.preview_expanded {
-                        self.render_preview(cx).into_any_element()
-                    } else {
-                        h_resizable("clipx-panels")
-                            .child(
-                                resizable_panel()
-                                    .size(gpui_kit::px(340.))
-                                    .size_range(gpui_kit::px(270.)..gpui_kit::px(900.))
-                                    .child(self.render_list(cx)),
-                            )
-                            .child(
-                                resizable_panel()
-                                    .size_range(gpui_kit::px(270.)..gpui_kit::px(2400.))
-                                    .child(self.render_preview(cx)),
-                            )
-                            .into_any_element()
-                    }),
-            )
+            .child(column().flex_1().min_h_0().overflow_hidden().child(
+                if !cx.global::<Preferences>().show_preview {
+                    self.render_list(cx).into_any_element()
+                } else if self.preview_expanded {
+                    self.render_preview(cx).into_any_element()
+                } else {
+                    h_resizable("clipx-panels")
+                        .child(
+                            resizable_panel()
+                                .size(gpui_kit::px(340.))
+                                .size_range(gpui_kit::px(270.)..gpui_kit::px(900.))
+                                .child(self.render_list(cx)),
+                        )
+                        .child(
+                            resizable_panel()
+                                .size_range(gpui_kit::px(270.)..gpui_kit::px(2400.))
+                                .child(self.render_preview(cx)),
+                        )
+                        .into_any_element()
+                },
+            ))
             .child(self.render_footer(cx))
     }
 }

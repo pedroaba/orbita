@@ -15,6 +15,7 @@ mod components;
 mod header;
 mod kit_theme;
 mod login_startup;
+mod preferences;
 mod screens;
 mod sidebar;
 mod state;
@@ -36,23 +37,105 @@ struct Orbita {
     route: RouteEnum,
     focus: FocusHandle,
     settings: SettingsState,
+    confirming_settings: bool,
 }
 
 impl Orbita {
     fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
-        cx.observe_window_activation(window, |_, window, cx| {
+        cx.observe_window_activation(window, |orbita, window, cx| {
             if window.is_window_active() {
                 captures::refresh_permission(cx);
+                if orbita.route == RouteEnum::Settings {
+                    orbita.settings.refresh_login_startup();
+                    cx.notify();
+                }
             }
         })
         .detach();
+        #[cfg(target_os = "macos")]
+        cx.observe_global::<clipboard::ClipboardHistory>(|orbita, cx| {
+            if orbita.route == RouteEnum::Settings
+                && orbita.settings.section == screens::SettingsSection::ClipX
+            {
+                cx.notify();
+            }
+        })
+        .detach();
+        let entity = cx.entity().downgrade();
+        window.on_window_should_close(cx, move |window, cx| {
+            entity
+                .update(cx, |orbita, cx| {
+                    orbita.confirm_settings(window, cx, |_, window, _| window.remove_window())
+                })
+                .unwrap_or(true)
+        });
         let focus = cx.focus_handle();
         window.focus(&focus, cx);
         Self {
             route: RouteEnum::default(),
             focus,
             settings: SettingsState::new(cx),
+            confirming_settings: false,
         }
+    }
+
+    fn navigate(&mut self, route: RouteEnum, window: &mut Window, cx: &mut Context<Self>) {
+        if route == self.route {
+            return;
+        }
+        if self.confirm_settings(window, cx, move |orbita, _, cx| {
+            orbita.set_route(route);
+            cx.notify();
+        }) {
+            self.set_route(route);
+            cx.notify();
+        }
+    }
+
+    fn confirm_settings(
+        &mut self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+        proceed: impl FnOnce(&mut Self, &mut Window, &mut Context<Self>) + 'static,
+    ) -> bool {
+        if self.confirming_settings {
+            return false;
+        }
+        if !self.settings.dirty() {
+            return true;
+        }
+        self.confirming_settings = true;
+        let choice = window.prompt(
+            gpui_kit::PromptLevel::Warning,
+            "Salvar antes de sair?",
+            Some("Há alterações não aplicadas nas configurações."),
+            &["Continuar editando", "Descartar", "Aplicar"],
+            cx,
+        );
+        let entity = cx.entity().downgrade();
+        window
+            .spawn(cx, async move |cx| {
+                let answer = choice.await;
+                let _ = cx.update(|window, cx| {
+                    entity.update(cx, |orbita, cx| {
+                        orbita.confirming_settings = false;
+                        let should_leave = match answer {
+                            Ok(1) => {
+                                orbita.settings.discard();
+                                true
+                            }
+                            Ok(2) => orbita.settings.apply(cx),
+                            _ => false,
+                        };
+                        if should_leave {
+                            proceed(orbita, window, cx);
+                        }
+                        cx.notify();
+                    })
+                });
+            })
+            .detach();
+        false
     }
 
     fn set_route(&mut self, route: RouteEnum) -> bool {
@@ -62,7 +145,7 @@ impl Orbita {
 
         self.route = route;
         if route == RouteEnum::Settings {
-            self.settings.refresh_login_startup();
+            self.settings.enter();
         }
         true
     }
@@ -70,25 +153,18 @@ impl Orbita {
 
 impl Render for Orbita {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        self.settings.sync_theme();
         let theme = use_theme();
-        let on_navigate = cx.listener(|orbita, &route, _window, cx| {
-            if orbita.set_route(route) {
-                cx.notify();
-            }
+        let on_navigate = cx.listener(|orbita, &route, window, cx| {
+            orbita.navigate(route, window, cx);
+        });
+        let on_settings = cx.listener(|orbita, &action, _, cx| {
+            orbita.settings.handle(action, cx);
+            cx.notify();
         });
 
         let on_application_change = cx.listener(|orbita, &(index, enabled), _, cx| {
             orbita.settings.set_application_enabled(index, enabled, cx);
-            cx.notify();
-        });
-
-        let on_automatic_updates_change = cx.listener(|orbita, &enabled, _, cx| {
-            orbita.settings.automatic_updates_enabled = enabled;
-            cx.notify();
-        });
-
-        let on_login_startup_change = cx.listener(|orbita, &enabled, _, cx| {
-            orbita.settings.set_login_startup(enabled);
             cx.notify();
         });
 
@@ -100,6 +176,7 @@ impl Render for Orbita {
         let content = column()
             .relative()
             .flex_1()
+            .min_h_0()
             .overflow_hidden()
             .child(
                 img(background)
@@ -117,24 +194,30 @@ impl Render for Orbita {
                 }
                 RouteEnum::Settings => screens::settings_screen(
                     &self.settings,
-                    move |index, enabled, window, cx| {
-                        on_application_change(&(index, enabled), window, cx);
-                    },
-                    move |enabled, window, cx| on_automatic_updates_change(&enabled, window, cx),
-                    move |enabled, window, cx| on_login_startup_change(&enabled, window, cx),
+                    move |action, window, cx| on_settings(&action, window, cx),
+                    cx,
                 ),
             });
 
         let main = column()
             .flex_1()
             .min_w_0()
-            .child(header::header_component(self.route))
+            .child(header::header_component(
+                self.route,
+                (self.route == RouteEnum::Settings).then_some(self.settings.section.label()),
+            ))
             .child(content);
 
         row()
             .id("orbita")
             .key_context("Orbita")
             .track_focus(&self.focus)
+            .on_action(cx.listener(|orbita, _: &Quit, window, cx| {
+                cx.stop_propagation();
+                if orbita.confirm_settings(window, cx, |_, _, cx| captures::quit(cx)) {
+                    captures::quit(cx);
+                }
+            }))
             .on_action(|_: &FocusNext, window, cx| window.focus_next(cx))
             .on_action(|_: &FocusPrevious, window, cx| window.focus_prev(cx))
             .size_full()
@@ -145,6 +228,13 @@ impl Render for Orbita {
                 self.route,
                 window.scale_factor(),
                 on_navigate,
+                (self.route == RouteEnum::Settings).then_some(self.settings.section),
+                cx.listener(|orbita, &section, _, cx| {
+                    orbita
+                        .settings
+                        .handle(screens::SettingsAction::Section(section), cx);
+                    cx.notify();
+                }),
             ))
             .child(main)
     }
@@ -203,12 +293,17 @@ fn main() {
     app.run(move |cx: &mut App| {
         gpui_kit::init(cx);
         ThemeState::init(cx);
+
         kit_theme::init(cx);
+        preferences::Preferences::init(cx);
+
         #[cfg(target_os = "macos")]
         telemetry::init_ui(cx);
         captures::init(cx, demo);
+
         #[cfg(target_os = "macos")]
         shortcuts::init(cx);
+
         cx.on_action(|_: &Quit, cx| captures::quit(cx));
         cx.on_action(|_: &Hide, cx| cx.hide());
 
@@ -275,11 +370,14 @@ fn open_orbita(cx: &mut App) {
         cx.activate(true);
         return;
     }
-    let bounds = Bounds::centered(None, size(px(1080.0), px(540.0)), cx);
+
+    let window_size = size(px(1080.0), px(540.0));
+    let bounds = Bounds::centered(None, window_size, cx);
 
     let options = WindowOptions {
         window_bounds: Some(WindowBounds::Windowed(bounds)),
-        is_resizable: false,
+        is_resizable: true,
+        window_min_size: Some(window_size),
         titlebar: Some(gpui_kit::TitlebarOptions {
             title: Some("Órbita".into()),
             appears_transparent: true,

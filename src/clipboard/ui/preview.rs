@@ -18,19 +18,27 @@ pub(super) struct PreviewContent {
     language: Option<String>,
     formatted: bool,
     foreground: u32,
+    highlighting: bool,
     content: CodePreviewContent,
 }
 
 impl PreviewContent {
-    fn matches(&self, item: &ClipItem, formatted: bool, foreground: u32) -> bool {
+    fn matches(
+        &self,
+        item: &ClipItem,
+        formatted: bool,
+        foreground: u32,
+        highlighting: bool,
+    ) -> bool {
         self.id == item.id
             && self.source == item.content
             && self.language == item.language
             && self.formatted == formatted
             && self.foreground == foreground
+            && self.highlighting == highlighting
     }
 
-    fn new(item: &ClipItem, formatted: bool, foreground: u32) -> Self {
+    fn new(item: &ClipItem, formatted: bool, foreground: u32, highlighting: bool) -> Self {
         let content = if formatted && item.language.as_deref() == Some("json") {
             serde_json::from_str::<serde_json::Value>(&item.content)
                 .ok()
@@ -43,7 +51,7 @@ impl PreviewContent {
         let content = CodePreviewContent::new(
             &content,
             item.language.as_deref(),
-            formatted && item.kind == "code",
+            highlighting && formatted && item.kind == "code",
             foreground == DARK.foreground,
         );
 
@@ -53,6 +61,7 @@ impl PreviewContent {
             language: item.language.clone(),
             formatted,
             foreground,
+            highlighting,
             content,
         }
     }
@@ -61,6 +70,7 @@ impl PreviewContent {
 impl ClipboardView {
     pub(super) fn render_preview(&mut self, cx: &mut Context<Self>) -> Div {
         let theme = use_theme();
+        let preferences = cx.global::<crate::preferences::Preferences>().clone();
         let panel = column()
             .size_full()
             .min_w_0()
@@ -79,15 +89,19 @@ impl ClipboardView {
                 ));
         };
 
-        if !self
-            .preview_cache
-            .as_ref()
-            .is_some_and(|cache| cache.matches(item, self.preview_formatted, theme.foreground))
-        {
+        if !self.preview_cache.as_ref().is_some_and(|cache| {
+            cache.matches(
+                item,
+                self.preview_formatted,
+                theme.foreground,
+                preferences.syntax_highlighting,
+            )
+        }) {
             self.preview_cache = Some(PreviewContent::new(
                 item,
                 self.preview_formatted,
                 theme.foreground,
+                preferences.syntax_highlighting,
             ));
         }
 
@@ -109,7 +123,10 @@ impl ClipboardView {
         .to_owned();
 
         let cache = self.preview_cache.as_ref().expect("preview cache");
-        let lines = cache.content.render_lines(self.preview_wrap, is_code);
+        let lines =
+            cache
+                .content
+                .render_lines(self.preview_wrap, is_code, preferences.preview_font_size);
 
         panel
             .child(

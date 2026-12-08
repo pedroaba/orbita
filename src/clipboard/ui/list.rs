@@ -2,6 +2,7 @@ use gpui_kit::{Context, Div, component::list::ListItem, prelude::*, px, uniform_
 
 use crate::{
     components::{IconName, TextRole, badge, column, icon, row, text},
+    preferences::Preferences,
     state::use_theme,
     theme::{RgbExt, spacing},
 };
@@ -78,6 +79,7 @@ impl ClipboardView {
 
     fn render_item(&self, index: usize, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let theme = use_theme();
+        let preferences = cx.global::<Preferences>();
         let item = &self.items[index];
         let id = item.id;
         let selected = self.selected == Some(id);
@@ -117,7 +119,7 @@ impl ClipboardView {
             .line_height(px(18.0))
             .text_color(theme.foreground.rgb())
             .whitespace_normal()
-            .line_clamp(2);
+            .line_clamp(preferences.content_lines as usize);
 
         let type_badge = badge(item.kind_label().to_owned()).flex_none().text_color(
             if selected {
@@ -148,7 +150,7 @@ impl ClipboardView {
             .min_w_0()
             .gap(spacing::S1_5)
             .child(preview)
-            .child(metadata);
+            .when(preferences.show_metadata, |content| content.child(metadata));
 
         let card = ListItem::new(("clipx-item", id as u64))
             .accessibility_label(item.summary())
@@ -193,7 +195,9 @@ impl ClipboardView {
 
         column()
             .w_full()
-            .h(px(96.0))
+            .h(px(18. * preferences.content_lines as f32
+                + if preferences.show_metadata { 24. } else { 0. }
+                + if preferences.compact_list { 24. } else { 36. }))
             .px(spacing::S2)
             .py(spacing::S1)
             .child(card)

@@ -42,6 +42,12 @@ Use **Permissão de captura…** para consultar o estado, solicitar acesso ou ab
 
 O binário do pacote também oferece os diagnósticos `--rsx-diagnostics PASTA` (PNG sintético 4K e clipboard privado) e `--rsx-capture-access-diagnostics ARQUIVO.json` (consulta a permissão e, se já autorizada, testa duas capturas da tela principal sem guardar imagens). Para conferir a autorização sem capturar, use `--rsx-permission-status`. Ao validar a autorização do pacote, lance-o com `open -n -W /Applications/Orbita.app --args ...`, substituindo `...` pelo diagnóstico e seus argumentos.
 
+### Configurações
+
+As configurações estão organizadas em **Geral**, **Atalhos**, **Atualizações** e **ClipX**. A seção **ClipX** reúne **Lista e prévia**, **Janela**, **Atalhos** e **Dados**, com tudo o que é exclusivo do histórico da área de transferência. Tema, inicialização e diagnóstico compartilhado ficam em Geral; os atalhos de captura e as atualizações permanecem nas seções do Órbita. As alterações de tema, lista, prévia e comportamento da pesquisa ficam em rascunho até **Aplicar**. **Restaurar seção** altera somente o rascunho da seção atual; **Descartar** restaura todas as preferências não aplicadas. Sair da tela ou fechar a janela com alterações pendentes permite aplicar, descartar ou continuar editando. A inicialização com o macOS é aplicada imediatamente e indicada na própria tela.
+
+As preferências de apresentação são salvas atomicamente em `Orbita/preferences.json`, no diretório de dados do usuário. O ClipX acompanha alterações de densidade, número de linhas, metadados, painel de prévia, fonte, sintaxe, ocultação ao perder foco e manutenção da busca. Atalhos de captura abrem o gravador existente; os atalhos do ClipX ainda são fixos. Atualizações abre as versões publicadas, ClipX › Dados mostra a contagem do histórico e acesso à pasta do ClipX, e Geral oferece a pasta de dados do Órbita e os logs. Escala, material, movimento, restauração de posição/tamanho, atualização automática e limpeza de dados ainda não estão implementados.
+
 ## Licença
 
 O Órbita usa a [licença MIT](LICENSE). Cada projeto de origem publica sua licença no próprio repositório.

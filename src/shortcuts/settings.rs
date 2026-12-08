@@ -170,7 +170,6 @@ impl Settings {
                         button(("record-shortcut", index))
                             .label(value)
                             .accessibility_label(label)
-                            .outline()
                             .selected(recording)
                             .min_w(px(152.))
                             .on_click(cx.listener(move |view, _, window, cx| {
@@ -206,7 +205,6 @@ impl Settings {
             .child(
                 button("keyboard-settings")
                     .label("Ajustes de Teclado")
-                    .outline()
                     .on_click(cx.listener(|view, _, _, cx| {
                         view.stop_recording(cx);
                         cx.open_url(
@@ -219,17 +217,13 @@ impl Settings {
                     .items_center()
                     .gap_2()
                     .child(
-                        button("disable-shortcuts")
-                            .label("Desativar")
-                            .ghost()
-                            .on_click(
-                                cx.listener(|view, _, window, cx| view.apply(true, window, cx)),
-                            ),
+                        button("disable-shortcuts").label("Desativar").on_click(
+                            cx.listener(|view, _, window, cx| view.apply(true, window, cx)),
+                        ),
                     )
                     .child(
                         button("cancel-shortcuts")
                             .label("Cancelar")
-                            .outline()
                             .on_click(cx.listener(|view, _, window, cx| {
                                 view.stop_recording(cx);
                                 window.remove_window();

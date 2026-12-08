@@ -1,5 +1,5 @@
 use gpui_kit::{
-    App, Context, Div, FontWeight, ParentElement, Styled,
+    App, Context, Div, ParentElement, Styled,
     component::{
         Disableable, Icon, Selectable,
         button::{Button, ButtonCustomVariant, ButtonVariants},
@@ -46,7 +46,6 @@ impl Editor {
                     .child(
                         editor_button("Copiar PNG", "Copiar PNG")
                             .icon(Icon::default().path("copy.svg"))
-                            .outline()
                             .disabled(!ready)
                             .on_click(cx.listener(|editor, _, window, cx| {
                                 editor.export(false, window, cx)
@@ -82,14 +81,12 @@ impl Editor {
                     .child(
                         editor_button("Desfazer", "Desfazer")
                             .icon(Icon::default().path("arrow_undo.svg"))
-                            .custom(selection_style(cx))
                             .disabled(!ready || !doc.can_undo())
                             .on_click(cx.listener(|editor, _, _, cx| editor.undo(cx))),
                     )
                     .child(
                         editor_button("Refazer", "Refazer")
                             .icon(Icon::default().path("arrow_redo.svg"))
-                            .custom(selection_style(cx))
                             .disabled(!ready || !doc.can_redo())
                             .on_click(cx.listener(|editor, _, _, cx| editor.redo(cx))),
                     ),
@@ -158,13 +155,11 @@ impl Editor {
             .gap_1()
             .child(
                 editor_button("Ajustar", "Ajustar")
-                    .custom(selection_style(cx))
                     .selected(matches!(self.zoom, Zoom::Fit))
                     .on_click(cx.listener(|editor, _, _, cx| editor.set_zoom(Zoom::Fit, cx))),
             )
             .child(
                 editor_button("100%", "100%")
-                    .custom(selection_style(cx))
                     .selected(matches!(self.zoom, Zoom::Scale(1.)))
                     .on_click(cx.listener(|editor, _, _, cx| editor.set_zoom(Zoom::Scale(1.), cx))),
             )
@@ -172,7 +167,6 @@ impl Editor {
             .child(
                 editor_button("−", "")
                     .icon(Icon::default().path("subtract.svg"))
-                    .custom(selection_style(cx))
                     .accessibility_label("Diminuir zoom")
                     .on_click(cx.listener(|editor, _, _, cx| editor.zoom_by(0.8, cx))),
             )
@@ -180,7 +174,6 @@ impl Editor {
             .child(
                 editor_button("+", "")
                     .icon(Icon::default().path("add.svg"))
-                    .custom(selection_style(cx))
                     .accessibility_label("Aumentar zoom")
                     .on_click(cx.listener(|editor, _, _, cx| editor.zoom_by(1.25, cx))),
             )
@@ -202,10 +195,12 @@ fn separator() -> gpui_kit::component::separator::Separator {
 }
 
 pub(super) fn editor_button(id: &'static str, label: &'static str) -> Button {
-    toolbar_button(id, label)
-        .h(px(32.))
-        .text_size(px(16.))
-        .font_weight(FontWeight::NORMAL)
+    let button = toolbar_button(id, label);
+    if label.is_empty() {
+        button.ghost().w(px(32.)).p_0()
+    } else {
+        button
+    }
 }
 
 fn selection_style(cx: &App) -> ButtonCustomVariant {

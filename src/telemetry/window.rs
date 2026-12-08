@@ -2,7 +2,7 @@ use gpui_kit::{
     AnyWindowHandle, App, ClipboardItem, Context, Entity, FocusHandle, Global, ScrollStrategy,
     UniformListScrollHandle, Window,
     component::{
-        Disableable, Selectable, Sizable,
+        Disableable, Selectable,
         button::ButtonVariants,
         h_resizable,
         input::{InputEvent, InputState},
@@ -339,8 +339,6 @@ impl LogsView {
                     .child(
                         button("logs-copy")
                             .label("Copiar")
-                            .small()
-                            .ghost()
                             .disabled(!copy_enabled)
                             .on_click(move |_, _, cx| {
                                 if let Some(detail) = &detail {
@@ -403,7 +401,6 @@ impl Render for LogsView {
                         .child(
                             button("logs-folder")
                                 .label("Abrir pasta de logs")
-                                .ghost()
                                 .disabled(self.paths.is_empty())
                                 .on_click(cx.listener(|view, _, _, cx| {
                                     if let Some(path) = view.paths.first() {
@@ -424,8 +421,6 @@ impl Render for LogsView {
                         .map(|(filter, label)| {
                             button(label)
                                 .label(label)
-                                .small()
-                                .ghost()
                                 .selected(self.filter == filter)
                                 .on_click(cx.listener(move |view, _, _, cx| {
                                     view.filter = filter;

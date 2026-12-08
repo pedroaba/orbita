@@ -201,9 +201,9 @@ impl Render for PermissionView {
                     .on_click(|_, _, cx| cx.open_url(SCREEN_SETTINGS)))
                 .child(button("permission-request").secondary().label("Solicitar acesso")
                     .disabled(!bundled || granted || requesting).on_click(|_, _, cx| request(cx, |_, _| {})))
-                .child(button("permission-refresh").ghost().label("Verificar novamente")
+                .child(button("permission-refresh").label("Verificar novamente")
                     .disabled(requesting).on_click(|_, _, cx| { refresh(cx); cx.refresh_windows(); }))
-                .child(button("permission-close").ghost().label("Fechar")
+                .child(button("permission-close").label("Fechar")
                     .on_click(|_, window, _| window.remove_window())))
         )
     }

@@ -62,7 +62,6 @@ impl ClipboardView {
             .when(has_error, |row| {
                 row.child(
                     small_button("retry-clipx")
-                        .ghost()
                         .label("Tentar novamente")
                         .on_click(
                             cx.listener(|view, _, _, cx| view.command(ClipboardEvent::Reload, cx)),
@@ -75,7 +74,6 @@ impl ClipboardView {
                 })
                 .child(
                     small_button("undo-clipx-delete")
-                        .ghost()
                         .label("Desfazer exclusão")
                         .on_click(cx.listener(|view, _, _, cx| view.undo_delete(cx))),
                 )
@@ -100,7 +98,6 @@ impl ClipboardView {
             .child(text(TextRole::Metadata, "↑ ↓ selecionar · Esc fechar").flex_1())
             .child(
                 small_button("pin-clipx")
-                    .ghost()
                     .label(if pinned { "Desafixar" } else { "Fixar" })
                     .disabled(disabled)
                     .tooltip("Fixar ou desafixar · ⌘P")
@@ -108,7 +105,7 @@ impl ClipboardView {
             )
             .child(
                 small_button("delete-clipx")
-                    .ghost()
+                    .danger()
                     .label("Excluir")
                     .disabled(disabled)
                     .tooltip("Excluir item · ⌘D")
