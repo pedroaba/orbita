@@ -4,6 +4,10 @@ use gpui_kit::{AssetSource, SharedString};
 use rust_embed::RustEmbed;
 
 pub(crate) const ORBITA_LOGO: &str = "brand/orbita.png";
+pub(crate) const THEME_LIGHT: &str = "images/theme-light.png";
+pub(crate) const THEME_DARK: &str = "images/theme-dark.png";
+pub(crate) const THEME_SYSTEM: &str = "images/theme-system.png";
+
 pub(crate) const ORBITA_LOGO_BYTES: &[u8] = include_bytes!("../assets/brand/orbita.png");
 
 /// Use a prefiltered image at the display's physical resolution. Sampling the
@@ -21,6 +25,12 @@ pub(crate) struct AppAssets;
 #[folder = "assets/background/"]
 #[prefix = "background/"]
 struct BackgroundAssets;
+
+#[derive(RustEmbed)]
+#[folder = "assets/images/"]
+#[prefix = "images/"]
+#[include = "*.png"]
+struct ImageAssets;
 
 impl AssetSource for AppAssets {
     fn load(&self, path: &str) -> gpui_kit::Result<Option<Cow<'static, [u8]>>> {
@@ -42,12 +52,17 @@ impl AssetSource for AppAssets {
         }
         Ok(Self::get(path)
             .or_else(|| BackgroundAssets::get(path))
+            .or_else(|| match path {
+                THEME_LIGHT | THEME_DARK | THEME_SYSTEM => ImageAssets::get(path),
+                _ => None,
+            })
             .map(|asset| asset.data))
     }
 
     fn list(&self, path: &str) -> gpui_kit::Result<Vec<SharedString>> {
         Ok(Self::iter()
             .chain(BackgroundAssets::iter())
+            .chain(ImageAssets::iter())
             .chain([Cow::Borrowed(ORBITA_LOGO)])
             .filter(|name| name.starts_with(path))
             .map(|name| SharedString::from(name.into_owned()))
