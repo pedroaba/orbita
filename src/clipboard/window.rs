@@ -1,6 +1,6 @@
 use gpui_kit::{
-    AnyWindowHandle, App, AppContext, Bounds, Global, KeyBinding, WindowBounds, WindowKind,
-    WindowOptions, actions, px, size,
+    AnyWindowHandle, App, AppContext, Bounds, Global, WindowBounds, WindowKind, WindowOptions,
+    actions, px, size,
 };
 
 use super::{ClipboardHistory, paste::PasteTarget, ui::ClipboardView};
@@ -20,7 +20,6 @@ pub(super) fn init(cx: &mut App) {
 
     cx.on_action(|_: &OpenClipboard, cx| open(cx));
     cx.on_action(|_: &ToggleClipboard, cx| toggle(cx));
-    cx.bind_keys([KeyBinding::new("cmd-shift-v", ToggleClipboard, None)]);
 
     cx.on_window_closed(|cx, id| {
         let state = cx.global_mut::<ClipboardWindow>();

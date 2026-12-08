@@ -72,7 +72,7 @@ pub(super) fn render(settings: &SettingsState, handler: &OnAction, cx: &App) -> 
                     .child(row().gap(px(12.)).flex_wrap().children(
                         theme_options.into_iter().enumerate().map(
                             |(index, (label, description, image, theme_icon, preference))| {
-                                let selected = settings.draft_theme == preference;
+                                let selected = settings.theme_preference == preference;
                                 let handler = Rc::clone(handler);
                                 button(("settings-theme", index))
                                     .custom(

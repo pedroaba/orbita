@@ -26,10 +26,10 @@ pub(crate) fn open_settings(cx: &mut App) -> gpui_kit::Result<()> {
         cx.activate(true);
         return Ok(());
     }
-    let mut options = window_options("Atalhos de captura", 560., 356., cx);
+    let mut options = window_options("Spix · Atalhos de captura", 560., 356., cx);
     options.window_min_size = Some(size(px(520.), px(330.)));
     let (handle, _) = gpui_kit::open_window(options, cx, |window, cx| {
-        prepare_window("Atalhos de captura", window);
+        prepare_window("Spix · Atalhos de captura", window);
         cx.new(|cx| Settings::new(window, cx))
     })?;
     cx.global_mut::<Shortcuts>().window = Some(handle);
@@ -269,7 +269,7 @@ impl Render for Settings {
                     .child(
                         column()
                             .gap_1()
-                            .child(text(TextRole::SectionTitle, "Atalhos de captura"))
+                            .child(text(TextRole::SectionTitle, "Spix · Atalhos de captura"))
                             .child(text(
                                 TextRole::Body,
                                 "Selecione um atalho e pressione a combinação. Use Command com Shift, Option ou Control e uma letra ou número.",

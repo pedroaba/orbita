@@ -1,4 +1,4 @@
-//! Settings shell: current section, scroll area and apply/discard footer.
+//! Settings shell: current section, scroll area and automatic-save feedback.
 use super::{
     SettingsState,
     actions::{OnAction, SettingsAction},
@@ -6,7 +6,7 @@ use super::{
     components::action_button,
     general,
     navigation::{ClipXSection, SettingsSection},
-    shortcuts, updates,
+    spix, updates,
 };
 use crate::{
     components::{TextRole, column, divider, row, text},
@@ -31,7 +31,7 @@ pub(crate) fn settings_screen(
     let content = match settings.section {
         SettingsSection::General => general::render(settings, &on_action, cx),
         SettingsSection::ClipX => clipx::render(settings, &on_action, cx),
-        SettingsSection::Shortcuts => shortcuts::render(&on_action),
+        SettingsSection::Spix => spix::render(&on_action),
         SettingsSection::Updates => updates::render(&on_action),
     };
     column()
@@ -47,6 +47,14 @@ pub(crate) fn settings_screen(
                 .child(text(TextRole::PageTitle, settings.section.label()))
                 .child(text(TextRole::PageSubtitle, settings.section.description())),
         )
+        .when(settings.section == SettingsSection::ClipX, |content| {
+            content.child(
+                column()
+                    .px(spacing::S10)
+                    .pb(spacing::S4)
+                    .child(clipx::tabs(settings, &on_action)),
+            )
+        })
         .child(
             column()
                 .id(("settings-content", settings.section as usize))
@@ -75,11 +83,7 @@ pub(crate) fn settings_screen(
                         .gap_1()
                         .child(text(
                             TextRole::Metadata,
-                            if settings.dirty() {
-                                "Alterações não aplicadas"
-                            } else {
-                                "Nenhuma alteração pendente"
-                            },
+                            "As alterações são salvas automaticamente.",
                         ))
                         .children(settings.message.as_ref().map(|message| {
                             text(TextRole::SmallLabel, message.clone()).text_color(
@@ -105,29 +109,11 @@ pub(crate) fn settings_screen(
                             || (settings.section == SettingsSection::ClipX
                                 && matches!(
                                     settings.clipx_section,
-                                    ClipXSection::List | ClipXSection::Window
+                                    ClipXSection::List
+                                        | ClipXSection::Window
+                                        | ClipXSection::Shortcuts
                                 ))),
                     ),
-                )
-                .child(
-                    action_button(
-                        "discard-settings",
-                        "Descartar",
-                        SettingsAction::Discard,
-                        &on_action,
-                    )
-                    .secondary()
-                    .disabled(!settings.dirty()),
-                )
-                .child(
-                    action_button(
-                        "apply-settings",
-                        "Aplicar",
-                        SettingsAction::Apply,
-                        &on_action,
-                    )
-                    .primary()
-                    .disabled(!settings.dirty()),
                 ),
         )
 }

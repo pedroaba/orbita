@@ -104,7 +104,7 @@ pub(crate) fn set_enabled(enabled: bool, cx: &mut App) {
     }
 }
 
-fn set_recording(recording: bool, cx: &mut App) {
+pub(crate) fn set_recording(recording: bool, cx: &mut App) {
     if cx.global::<Shortcuts>().recording != recording {
         cx.global_mut::<Shortcuts>().recording = recording;
         set_enabled(captures::enabled(cx), cx);
@@ -155,4 +155,19 @@ fn register(pair: [HotKey; 2]) -> Result<Registration, String> {
     let mut registration = Registration::new()?;
     registration.apply(pair)?;
     Ok(registration)
+}
+
+/// The ClipX editor validates against Spix even while recording pauses registration.
+pub(crate) fn validate_external_hotkey(key: HotKey, cx: &App) -> Result<(), String> {
+    if cx
+        .global::<Shortcuts>()
+        .configured
+        .is_some_and(|pair| pair.contains(&key))
+    {
+        return Err("Essa combinação já está associada ao Spix.".into());
+    }
+    if macos::system_conflict(key)? {
+        return Err("Essa combinação está ativa nos Ajustes de Teclado do macOS.".into());
+    }
+    Ok(())
 }

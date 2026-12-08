@@ -4,13 +4,19 @@ use super::super::{
     actions::{OnAction, PreferenceToggle, SettingsAction},
     components::{options, panel, preference, toggle},
 };
-use crate::components::divider;
+use crate::{
+    components::{TextRole, column, divider, text},
+    theme::spacing,
+};
 use gpui_kit::{Div, prelude::*};
 
 pub(super) fn render(settings: &SettingsState, handler: &OnAction) -> Div {
-    let prefs = &settings.draft;
-    panel()
-        .child(preference(
+    let prefs = &settings.preferences;
+    column().gap(spacing::S6)
+        .child(column().gap(spacing::S3)
+            .child(text(TextRole::Label, "Resultados do histórico"))
+            .child(panel()
+.child(preference(
             "Densidade da lista",
             "Espaçamento entre os itens do histórico.",
             options(
@@ -31,19 +37,7 @@ pub(super) fn render(settings: &SettingsState, handler: &OnAction) -> Div {
             ),
         ))
         .child(divider())
-        .child(preference(
-            "Painel de prévia",
-            "Mostra o conteúdo do item selecionado.",
-            toggle(
-                "settings-preview",
-                "Painel de prévia",
-                prefs.show_preview,
-                PreferenceToggle::Preview,
-                handler,
-            ),
-        ))
-        .child(divider())
-        .child(preference(
+.child(preference(
             "Linhas de conteúdo por item",
             "Quantidade de linhas exibidas em cada resultado.",
             options(
@@ -69,7 +63,7 @@ pub(super) fn render(settings: &SettingsState, handler: &OnAction) -> Div {
             ),
         ))
         .child(divider())
-        .child(preference(
+.child(preference(
             "Metadados na lista",
             "Mostra o tipo e a quantidade de caracteres. A fixação permanece visível.",
             toggle(
@@ -79,9 +73,23 @@ pub(super) fn render(settings: &SettingsState, handler: &OnAction) -> Div {
                 PreferenceToggle::Metadata,
                 handler,
             ),
+        ))))
+        .child(column().gap(spacing::S3)
+            .child(text(TextRole::Label, "Painel de prévia"))
+            .child(panel()
+.child(preference(
+            "Painel de prévia",
+            "Mostra o conteúdo do item selecionado.",
+            toggle(
+                "settings-preview",
+                "Painel de prévia",
+                prefs.show_preview,
+                PreferenceToggle::Preview,
+                handler,
+            ),
         ))
         .child(divider())
-        .child(preference(
+.child(preference(
             "Tamanho do texto da prévia",
             "Tamanho base do conteúdo no painel de prévia.",
             options(
@@ -112,7 +120,7 @@ pub(super) fn render(settings: &SettingsState, handler: &OnAction) -> Div {
             ),
         ))
         .child(divider())
-        .child(preference(
+.child(preference(
             "Destaque de sintaxe",
             "Realça código e JSON no painel de prévia.",
             toggle(
@@ -122,5 +130,5 @@ pub(super) fn render(settings: &SettingsState, handler: &OnAction) -> Div {
                 PreferenceToggle::Syntax,
                 handler,
             ),
-        ))
+        ))))
 }

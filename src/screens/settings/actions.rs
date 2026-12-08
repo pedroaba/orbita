@@ -1,6 +1,6 @@
 //! Events emitted by the settings controls; callbacks are shared across sections.
 use super::navigation::{ClipXSection, SettingsSection};
-use crate::state::ThemePreference;
+use crate::{clipx_shortcuts::ShortcutAction, state::ThemePreference};
 use gpui_kit::{App, Window};
 use std::rc::Rc;
 
@@ -22,9 +22,10 @@ pub(crate) enum SettingsAction {
     Lines(u8),
     FontSize(u8),
     LoginStartup(bool),
-    Apply,
     Restore,
-    Discard,
+    RecordClipX(ShortcutAction),
+    ResetClipX(ShortcutAction),
+    CancelRecording,
     CaptureShortcuts,
     Releases,
     DataFolder,

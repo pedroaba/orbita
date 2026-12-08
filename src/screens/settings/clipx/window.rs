@@ -21,7 +21,7 @@ pub(super) fn render(settings: &SettingsState, handler: &OnAction) -> Div {
                     toggle(
                         "settings-blur",
                         "Ocultar ao perder foco",
-                        settings.draft.hide_on_blur,
+                        settings.preferences.hide_on_blur,
                         PreferenceToggle::HideOnBlur,
                         handler,
                     ),
@@ -35,12 +35,12 @@ pub(super) fn render(settings: &SettingsState, handler: &OnAction) -> Div {
                         [
                             (
                                 "Manter",
-                                settings.draft.keep_search,
+                                settings.preferences.keep_search,
                                 SettingsAction::Toggle(PreferenceToggle::KeepSearch, true),
                             ),
                             (
                                 "Limpar",
-                                !settings.draft.keep_search,
+                                !settings.preferences.keep_search,
                                 SettingsAction::Toggle(PreferenceToggle::KeepSearch, false),
                             ),
                         ],

@@ -16,7 +16,10 @@ use async_channel::Sender;
 use gpui_kit::{App, Global, Task};
 
 pub(crate) use history::ClipboardHistory;
-pub(crate) use hotkey::handle as handle_hotkey;
+pub(crate) use hotkey::{
+    configure as configure_shortcuts, handle as handle_hotkey,
+    set_recording as set_shortcut_recording,
+};
 pub(crate) use window::{OpenClipboard, open};
 
 use macos::ClipboardReader;

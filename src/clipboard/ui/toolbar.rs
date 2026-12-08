@@ -2,6 +2,7 @@ use gpui_kit::component::{Disableable, button::ButtonVariants};
 use gpui_kit::{Context, Div, prelude::*, px};
 
 use crate::{
+    clipx_shortcuts::{ClipXShortcuts, ShortcutAction},
     components::{IconName, InputStyle, TextRole, icon, input, row, small_button, text},
     state::use_theme,
     theme::{RgbExt, spacing},
@@ -86,6 +87,7 @@ impl ClipboardView {
         let disabled = selected.is_none();
         let pinned = selected.is_some_and(|item| item.is_pinned);
         let can_paste = self.target.is_some();
+        let shortcuts = cx.global::<ClipXShortcuts>();
 
         row()
             .h(px(60.))
@@ -95,12 +97,26 @@ impl ClipboardView {
             .px(spacing::S5)
             .border_t_1()
             .border_color(theme.border.rgb())
-            .child(text(TextRole::Metadata, "↑ ↓ selecionar · Esc fechar").flex_1())
+            .child(
+                text(
+                    TextRole::Metadata,
+                    format!(
+                        "{} / {} selecionar · {} fechar",
+                        shortcuts.label(ShortcutAction::Previous),
+                        shortcuts.label(ShortcutAction::Next),
+                        shortcuts.label(ShortcutAction::Close)
+                    ),
+                )
+                .flex_1(),
+            )
             .child(
                 small_button("pin-clipx")
                     .label(if pinned { "Desafixar" } else { "Fixar" })
                     .disabled(disabled)
-                    .tooltip("Fixar ou desafixar · ⌘P")
+                    .tooltip(format!(
+                        "Fixar ou desafixar · {}",
+                        shortcuts.label(ShortcutAction::Pin)
+                    ))
                     .on_click(cx.listener(|view, _, _, cx| view.toggle_pin(cx))),
             )
             .child(
@@ -108,7 +124,10 @@ impl ClipboardView {
                     .danger()
                     .label("Excluir")
                     .disabled(disabled)
-                    .tooltip("Excluir item · ⌘D")
+                    .tooltip(format!(
+                        "Excluir item · {}",
+                        shortcuts.label(ShortcutAction::Delete)
+                    ))
                     .on_click(cx.listener(|view, _, _, cx| view.delete(cx))),
             )
             .when(can_paste, |row| {
@@ -117,7 +136,10 @@ impl ClipboardView {
                         .secondary()
                         .label("Copiar")
                         .disabled(disabled)
-                        .tooltip("Copiar apenas · ⌘Enter")
+                        .tooltip(format!(
+                            "Copiar apenas · {}",
+                            shortcuts.label(ShortcutAction::Copy)
+                        ))
                         .on_click(cx.listener(|view, _, window, cx| view.copy(false, window, cx))),
                 )
             })
@@ -125,7 +147,7 @@ impl ClipboardView {
                 small_button("copy-clipx")
                     .primary()
                     .label(if can_paste {
-                        "Copiar e colar  ↵"
+                        "Copiar e colar"
                     } else {
                         "Copiar  ↵"
                     })

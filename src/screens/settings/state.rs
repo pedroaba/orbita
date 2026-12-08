@@ -1,9 +1,10 @@
-//! Shared draft, persistence and side effects for all settings sections.
+//! Current preferences, immediate persistence and side effects for settings.
 use super::{
     actions::{PreferenceToggle, SettingsAction},
     apps::{APPLICATIONS, CAPTURES_INDEX},
     navigation::{ClipXSection, SettingsSection},
 };
+use crate::clipx_shortcuts::{ClipXShortcuts, ShortcutAction};
 use crate::{
     login_startup::{self, LoginStatus},
     preferences::Preferences,
@@ -20,10 +21,9 @@ pub(crate) struct SettingsState {
     pub(super) application_error: Option<String>,
     pub(crate) section: SettingsSection,
     pub(super) clipx_section: ClipXSection,
-    pub(crate) draft: Preferences,
-    saved: Preferences,
-    pub(crate) draft_theme: ThemePreference,
-    saved_theme: ThemePreference,
+    pub(super) recording_shortcut: Option<ShortcutAction>,
+    pub(crate) preferences: Preferences,
+    pub(crate) theme_preference: ThemePreference,
     pub(crate) message: Option<String>,
     pub(crate) message_error: bool,
     pub(super) login_startup_status: Option<LoginStatus>,
@@ -39,10 +39,9 @@ impl SettingsState {
             application_error: None,
             section: SettingsSection::General,
             clipx_section: ClipXSection::default(),
-            draft: cx.global::<Preferences>().clone(),
-            saved: cx.global::<Preferences>().clone(),
-            draft_theme: ThemeState::preference(),
-            saved_theme: ThemeState::preference(),
+            recording_shortcut: None,
+            preferences: cx.global::<Preferences>().clone(),
+            theme_preference: ThemeState::preference(),
             message: None,
             message_error: false,
             login_startup_status: None,
@@ -64,15 +63,8 @@ impl SettingsState {
         self.applications[index].enabled = enabled;
     }
 
-    pub(crate) fn dirty(&self) -> bool {
-        self.draft != self.saved || self.draft_theme != self.saved_theme
-    }
-
     pub(crate) fn sync_theme(&mut self) {
-        if self.draft_theme == self.saved_theme {
-            self.saved_theme = ThemeState::preference();
-            self.draft_theme = self.saved_theme;
-        }
+        self.theme_preference = ThemeState::preference();
     }
 
     pub(crate) fn enter(&mut self) {
@@ -80,35 +72,38 @@ impl SettingsState {
         self.refresh_login_startup();
     }
 
-    pub(crate) fn discard(&mut self) {
-        self.draft = self.saved.clone();
-        self.draft_theme = self.saved_theme;
-        self.message = None;
+    fn set_theme(&mut self, preference: ThemePreference, cx: &mut App) {
+        if let Err(error) = ThemeState::apply(preference, cx) {
+            self.message = Some(format!("Não foi possível salvar o tema: {error}"));
+            self.message_error = true;
+        }
+        self.sync_theme();
     }
 
-    pub(crate) fn apply(&mut self, cx: &mut App) -> bool {
-        let previous_theme = ThemeState::preference();
-        let result = ThemeState::apply(self.draft_theme, cx)
-            .map_err(|error| format!("Não foi possível salvar o tema: {error}"))
-            .and_then(|()| self.draft.save());
-        if let Err(error) = result {
-            let rollback = ThemeState::apply(previous_theme, cx);
-            self.message = Some(match rollback {
-                Ok(()) => error,
-                Err(rollback) => {
-                    format!("{error} Não foi possível restaurar o tema anterior: {rollback}")
-                }
-            });
+    // Publish only persisted values: a failed write must leave the live UI unchanged.
+    fn persist_preferences(
+        &mut self,
+        next: Preferences,
+        persist: impl FnOnce(&Preferences) -> Result<(), String>,
+    ) -> bool {
+        if let Err(error) = persist(&next) {
+            self.message = Some(error);
             self.message_error = true;
             return false;
         }
-        self.saved = self.draft.clone();
-        self.saved_theme = self.draft_theme;
-        cx.set_global(self.saved.clone());
-        cx.refresh_windows();
-        self.message = Some("Preferências aplicadas.".into());
+        self.preferences = next;
+        self.message = None;
         self.message_error = false;
         true
+    }
+
+    fn update_preferences(&mut self, change: impl FnOnce(&mut Preferences), cx: &mut App) {
+        let mut next = self.preferences.clone();
+        change(&mut next);
+        if self.persist_preferences(next, Preferences::save) {
+            cx.set_global(self.preferences.clone());
+            cx.refresh_windows();
+        }
     }
 
     pub(crate) fn refresh_login_startup(&mut self) {
@@ -144,39 +139,66 @@ impl SettingsState {
         self.message = None;
         self.message_error = false;
         match action {
-            SettingsAction::Section(section) => self.section = section,
-            SettingsAction::ClipXSection(section) => self.clipx_section = section,
-            SettingsAction::Theme(theme) => self.draft_theme = theme,
-            SettingsAction::Lines(lines) => self.draft.content_lines = lines,
-            SettingsAction::FontSize(size) => self.draft.preview_font_size = size,
-            SettingsAction::Toggle(setting, value) => match setting {
-                PreferenceToggle::Compact => self.draft.compact_list = value,
-                PreferenceToggle::Preview => self.draft.show_preview = value,
-                PreferenceToggle::Metadata => self.draft.show_metadata = value,
-                PreferenceToggle::Syntax => self.draft.syntax_highlighting = value,
-                PreferenceToggle::HideOnBlur => self.draft.hide_on_blur = value,
-                PreferenceToggle::KeepSearch => self.draft.keep_search = value,
-            },
-            SettingsAction::LoginStartup(value) => self.set_login_startup(value),
-            SettingsAction::Apply => {
-                self.apply(cx);
+            SettingsAction::Section(section) => {
+                self.cancel_shortcut_recording(cx);
+                self.section = section;
             }
-            SettingsAction::Discard => self.discard(),
+            SettingsAction::ClipXSection(section) => {
+                self.cancel_shortcut_recording(cx);
+                self.clipx_section = section;
+            }
+            SettingsAction::RecordClipX(action) => self.start_shortcut_recording(action, cx),
+            SettingsAction::ResetClipX(action) => self.restore_shortcut(action, cx),
+            SettingsAction::CancelRecording => self.cancel_shortcut_recording(cx),
+            SettingsAction::Theme(theme) => self.set_theme(theme, cx),
+            SettingsAction::Lines(lines) => {
+                self.update_preferences(|prefs| prefs.content_lines = lines, cx)
+            }
+            SettingsAction::FontSize(size) => {
+                self.update_preferences(|prefs| prefs.preview_font_size = size, cx)
+            }
+            SettingsAction::Toggle(setting, value) => self.update_preferences(
+                |prefs| match setting {
+                    PreferenceToggle::Compact => prefs.compact_list = value,
+                    PreferenceToggle::Preview => prefs.show_preview = value,
+                    PreferenceToggle::Metadata => prefs.show_metadata = value,
+                    PreferenceToggle::Syntax => prefs.syntax_highlighting = value,
+                    PreferenceToggle::HideOnBlur => prefs.hide_on_blur = value,
+                    PreferenceToggle::KeepSearch => prefs.keep_search = value,
+                },
+                cx,
+            ),
+            SettingsAction::LoginStartup(value) => self.set_login_startup(value),
             SettingsAction::Restore => {
                 let defaults = Preferences::default();
                 match self.section {
-                    SettingsSection::General => self.draft_theme = ThemePreference::System,
-                    SettingsSection::ClipX if self.clipx_section == ClipXSection::List => {
-                        self.draft.compact_list = defaults.compact_list;
-                        self.draft.show_preview = defaults.show_preview;
-                        self.draft.content_lines = defaults.content_lines;
-                        self.draft.show_metadata = defaults.show_metadata;
-                        self.draft.preview_font_size = defaults.preview_font_size;
-                        self.draft.syntax_highlighting = defaults.syntax_highlighting;
-                    }
-                    SettingsSection::ClipX if self.clipx_section == ClipXSection::Window => {
-                        self.draft.hide_on_blur = defaults.hide_on_blur;
-                        self.draft.keep_search = defaults.keep_search;
+                    SettingsSection::General => self.set_theme(ThemePreference::System, cx),
+                    SettingsSection::ClipX if self.clipx_section == ClipXSection::List => self
+                        .update_preferences(
+                            |prefs| {
+                                prefs.compact_list = defaults.compact_list;
+                                prefs.show_preview = defaults.show_preview;
+                                prefs.content_lines = defaults.content_lines;
+                                prefs.show_metadata = defaults.show_metadata;
+                                prefs.preview_font_size = defaults.preview_font_size;
+                                prefs.syntax_highlighting = defaults.syntax_highlighting;
+                            },
+                            cx,
+                        ),
+                    SettingsSection::ClipX if self.clipx_section == ClipXSection::Window => self
+                        .update_preferences(
+                            |prefs| {
+                                prefs.hide_on_blur = defaults.hide_on_blur;
+                                prefs.keep_search = defaults.keep_search;
+                            },
+                            cx,
+                        ),
+                    SettingsSection::ClipX if self.clipx_section == ClipXSection::Shortcuts => {
+                        self.cancel_shortcut_recording(cx);
+                        if let Err(error) = ClipXShortcuts::default().save(cx) {
+                            self.message = Some(error);
+                            self.message_error = true;
+                        }
                     }
                     _ => {}
                 }

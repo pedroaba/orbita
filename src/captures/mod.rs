@@ -92,7 +92,6 @@ pub(crate) fn init(cx: &mut App, demo: bool) {
             tray::init(cx);
         }
         cx.on_window_closed(|cx, id| {
-            appearance::on_closed(cx, id);
             if editor_window(cx).is_some_and(|(handle, _)| handle.window_id() == id) {
                 cx.global_mut::<CapturesWindow>().0 = None;
                 termination::set_editor(termination::EditorState::Ready);

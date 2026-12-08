@@ -1,4 +1,4 @@
-//! Global capture shortcuts.
+//! Spix capture shortcuts.
 use super::{
     actions::{OnAction, SettingsAction},
     components::{action_button, panel, preference},
@@ -7,7 +7,7 @@ use gpui_kit::{Div, component::Disableable, prelude::*};
 
 pub(super) fn render(handler: &OnAction) -> Div {
     panel().child(preference(
-        "Capturas · Atalhos globais",
+        "Spix · Atalhos de captura",
         "Configure a captura da tela principal e a seleção de região ou janela.",
         action_button(
             "capture-shortcuts",

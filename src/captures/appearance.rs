@@ -27,25 +27,12 @@ pub(super) fn open(cx: &mut App) -> gpui_kit::Result<()> {
     let options = window_options("Aparência do Órbita", 470., 318., cx);
     let (handle, _) = gpui_kit::open_window(options, cx, |window, cx| {
         prepare_window("Aparência do Órbita", window);
-        cx.new(|_| Appearance {
-            preference: ThemeState::preference(),
-            error: None,
-        })
+        cx.new(|_| Appearance { error: None })
     })?;
     cx.set_global(AppearanceWindow(handle));
     Ok(())
 }
-pub(super) fn on_closed(cx: &mut App, id: gpui_kit::WindowId) {
-    if cx
-        .try_global::<AppearanceWindow>()
-        .is_some_and(|window| window.0.window_id() == id)
-    {
-        ThemeState::preview(None, cx);
-    }
-}
-
 struct Appearance {
-    preference: ThemePreference,
     error: Option<String>,
 }
 
@@ -75,10 +62,12 @@ impl Render for Appearance {
                             button(label)
                                 .label(label)
                                 .secondary()
-                                .selected(self.preference == preference)
+                                .selected(ThemeState::preference() == preference)
                                 .on_click(cx.listener(move |view, _, _, cx| {
-                                    view.preference = preference;
-                                    ThemeState::preview(Some(preference), cx);
+                                    view.error =
+                                        ThemeState::apply(preference, cx).err().map(|error| {
+                                            format!("Não foi possível guardar a aparência: {error}")
+                                        });
                                     cx.notify();
                                 }))
                         }),
@@ -90,34 +79,11 @@ impl Render for Appearance {
                     }),
                 )
                 .child(
-                    row()
-                        .mt_auto()
-                        .justify_end()
-                        .gap_2()
-                        .child(
-                            button("cancel-appearance")
-                                .label("Cancelar")
-                                .on_click(|_, window, _| window.remove_window()),
-                        )
-                        .child(
-                            button("save-appearance")
-                                .primary()
-                                .label("Aplicar")
-                                .on_click(cx.listener(
-                                    |view, _, window, cx| match ThemeState::apply(
-                                        view.preference,
-                                        cx,
-                                    ) {
-                                        Ok(()) => window.remove_window(),
-                                        Err(error) => {
-                                            view.error = Some(format!(
-                                                "Não foi possível guardar a aparência: {error}"
-                                            ));
-                                            cx.notify();
-                                        }
-                                    },
-                                )),
-                        ),
+                    row().mt_auto().justify_end().gap_2().child(
+                        button("close-appearance")
+                            .label("Fechar")
+                            .on_click(|_, window, _| window.remove_window()),
+                    ),
                 ),
         )
     }

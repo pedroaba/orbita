@@ -11,6 +11,7 @@ use gpui_kit::{
 };
 
 use crate::{
+    clipx_shortcuts::{ClipXShortcuts, ShortcutAction},
     components::column,
     preferences::Preferences,
     state::use_theme,
@@ -247,34 +248,38 @@ impl ClipboardView {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> bool {
-        let key = &event.keystroke.key;
-        let modifiers = event.keystroke.modifiers;
-        let shortcut = modifiers.platform || modifiers.control;
-
-        match key.as_str() {
-            "escape" if self.preview_expanded => {
+        let action = cx.global::<ClipXShortcuts>().action_for(&event.keystroke);
+        match action {
+            Some(ShortcutAction::Close) if self.preview_expanded => {
                 self.preview_expanded = false;
                 cx.notify();
             }
-            "escape" => window.remove_window(),
-            "up" if !shortcut && !modifiers.alt => self.move_selection(-1, cx),
-            "down" if !shortcut && !modifiers.alt => self.move_selection(1, cx),
-            "enter"
-                if self
-                    .search
-                    .read(cx)
-                    .focus_handle(cx)
-                    .contains_focused(window, cx) =>
+            Some(ShortcutAction::Close) => window.remove_window(),
+            Some(ShortcutAction::Previous) => self.move_selection(-1, cx),
+            Some(ShortcutAction::Next) => self.move_selection(1, cx),
+            Some(ShortcutAction::CopyPaste)
+                if event.keystroke.key == "enter"
+                    && !event.keystroke.modifiers.platform
+                    && !event.keystroke.modifiers.control
+                    && !event.keystroke.modifiers.alt
+                    && !event.keystroke.modifiers.shift
+                    && !self
+                        .search
+                        .read(cx)
+                        .focus_handle(cx)
+                        .contains_focused(window, cx) =>
             {
-                self.copy(!shortcut, window, cx)
+                return false;
             }
-            "p" if shortcut => self.toggle_pin(cx),
-            "d" if shortcut => self.delete(cx),
-            "f" if shortcut => {
+            Some(ShortcutAction::CopyPaste) => self.copy(true, window, cx),
+            Some(ShortcutAction::Copy) => self.copy(false, window, cx),
+            Some(ShortcutAction::Pin) => self.toggle_pin(cx),
+            Some(ShortcutAction::Delete) => self.delete(cx),
+            Some(ShortcutAction::FocusSearch) => {
                 let focus = self.search.read(cx).focus_handle(cx);
                 window.focus(&focus, cx);
             }
-            "tab" if modifiers.control => {
+            Some(ShortcutAction::NextFilter) => {
                 self.filter = self.filter.next();
                 self.selected = None;
                 self.refresh(cx);

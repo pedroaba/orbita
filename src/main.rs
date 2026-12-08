@@ -11,6 +11,7 @@ use crate::theme::RgbExt;
 mod about;
 mod assets;
 mod captures;
+mod clipx_shortcuts;
 mod components;
 mod header;
 mod kit_theme;
@@ -37,7 +38,7 @@ struct Orbita {
     route: RouteEnum,
     focus: FocusHandle,
     settings: SettingsState,
-    confirming_settings: bool,
+    _settings_keys: gpui_kit::Subscription,
 }
 
 impl Orbita {
@@ -49,6 +50,9 @@ impl Orbita {
                     orbita.settings.refresh_login_startup();
                     cx.notify();
                 }
+            } else {
+                orbita.settings.cancel_shortcut_recording(cx);
+                cx.notify();
             }
         })
         .detach();
@@ -61,13 +65,29 @@ impl Orbita {
             }
         })
         .detach();
+        let window_id = window.window_handle();
         let entity = cx.entity().downgrade();
-        window.on_window_should_close(cx, move |window, cx| {
-            entity
-                .update(cx, |orbita, cx| {
-                    orbita.confirm_settings(window, cx, |_, window, _| window.remove_window())
-                })
-                .unwrap_or(true)
+        let settings_keys = cx.intercept_keystrokes(move |event, window, cx| {
+            if window.window_handle() == window_id
+                && entity
+                    .update(cx, |orbita, cx| {
+                        let handled = orbita.settings.record_clipx_shortcut(&event.keystroke, cx);
+                        if handled {
+                            cx.notify();
+                        }
+                        handled
+                    })
+                    .unwrap_or(false)
+            {
+                cx.stop_propagation();
+            }
+        });
+        let entity = cx.entity().downgrade();
+        window.on_window_should_close(cx, move |_, cx| {
+            let _ = entity.update(cx, |orbita, cx| {
+                orbita.settings.cancel_shortcut_recording(cx)
+            });
+            true
         });
         let focus = cx.focus_handle();
         window.focus(&focus, cx);
@@ -75,67 +95,8 @@ impl Orbita {
             route: RouteEnum::default(),
             focus,
             settings: SettingsState::new(cx),
-            confirming_settings: false,
+            _settings_keys: settings_keys,
         }
-    }
-
-    fn navigate(&mut self, route: RouteEnum, window: &mut Window, cx: &mut Context<Self>) {
-        if route == self.route {
-            return;
-        }
-        if self.confirm_settings(window, cx, move |orbita, _, cx| {
-            orbita.set_route(route);
-            cx.notify();
-        }) {
-            self.set_route(route);
-            cx.notify();
-        }
-    }
-
-    fn confirm_settings(
-        &mut self,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-        proceed: impl FnOnce(&mut Self, &mut Window, &mut Context<Self>) + 'static,
-    ) -> bool {
-        if self.confirming_settings {
-            return false;
-        }
-        if !self.settings.dirty() {
-            return true;
-        }
-        self.confirming_settings = true;
-        let choice = window.prompt(
-            gpui_kit::PromptLevel::Warning,
-            "Salvar antes de sair?",
-            Some("Há alterações não aplicadas nas configurações."),
-            &["Continuar editando", "Descartar", "Aplicar"],
-            cx,
-        );
-        let entity = cx.entity().downgrade();
-        window
-            .spawn(cx, async move |cx| {
-                let answer = choice.await;
-                let _ = cx.update(|window, cx| {
-                    entity.update(cx, |orbita, cx| {
-                        orbita.confirming_settings = false;
-                        let should_leave = match answer {
-                            Ok(1) => {
-                                orbita.settings.discard();
-                                true
-                            }
-                            Ok(2) => orbita.settings.apply(cx),
-                            _ => false,
-                        };
-                        if should_leave {
-                            proceed(orbita, window, cx);
-                        }
-                        cx.notify();
-                    })
-                });
-            })
-            .detach();
-        false
     }
 
     fn set_route(&mut self, route: RouteEnum) -> bool {
@@ -155,8 +116,11 @@ impl Render for Orbita {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.settings.sync_theme();
         let theme = use_theme();
-        let on_navigate = cx.listener(|orbita, &route, window, cx| {
-            orbita.navigate(route, window, cx);
+        let on_navigate = cx.listener(|orbita, &route, _, cx| {
+            orbita.settings.cancel_shortcut_recording(cx);
+            if orbita.set_route(route) {
+                cx.notify();
+            }
         });
         let on_settings = cx.listener(|orbita, &action, _, cx| {
             orbita.settings.handle(action, cx);
@@ -186,7 +150,7 @@ impl Render for Orbita {
                     .object_fit(ObjectFit::Fill),
             )
             .child(match self.route {
-                RouteEnum::Home => screens::home_screen(self.settings.captures_enabled()),
+                RouteEnum::Home => screens::home_screen(self.settings.captures_enabled(), cx),
                 RouteEnum::Apps => {
                     screens::apps_screen(&self.settings, move |index, enabled, window, cx| {
                         on_application_change(&(index, enabled), window, cx);
@@ -212,12 +176,6 @@ impl Render for Orbita {
             .id("orbita")
             .key_context("Orbita")
             .track_focus(&self.focus)
-            .on_action(cx.listener(|orbita, _: &Quit, window, cx| {
-                cx.stop_propagation();
-                if orbita.confirm_settings(window, cx, |_, _, cx| captures::quit(cx)) {
-                    captures::quit(cx);
-                }
-            }))
             .on_action(|_: &FocusNext, window, cx| window.focus_next(cx))
             .on_action(|_: &FocusPrevious, window, cx| window.focus_prev(cx))
             .size_full()
@@ -296,6 +254,7 @@ fn main() {
 
         kit_theme::init(cx);
         preferences::Preferences::init(cx);
+        clipx_shortcuts::ClipXShortcuts::init(cx);
 
         #[cfg(target_os = "macos")]
         telemetry::init_ui(cx);

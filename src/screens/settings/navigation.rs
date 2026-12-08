@@ -4,16 +4,16 @@
 pub(crate) enum SettingsSection {
     #[default]
     General,
-    Shortcuts,
+    Spix,
     Updates,
     ClipX,
 }
 impl SettingsSection {
-    pub(crate) const ALL: [Self; 4] = [Self::General, Self::Shortcuts, Self::Updates, Self::ClipX];
+    pub(crate) const ALL: [Self; 4] = [Self::General, Self::Spix, Self::Updates, Self::ClipX];
     pub(crate) fn label(self) -> &'static str {
         match self {
             Self::General => "Geral",
-            Self::Shortcuts => "Atalhos",
+            Self::Spix => "Spix",
             Self::Updates => "Atualizações",
             Self::ClipX => "ClipX",
         }
@@ -21,7 +21,7 @@ impl SettingsSection {
     pub(crate) fn icon(self) -> &'static str {
         match self {
             Self::General => "settings.svg",
-            Self::Shortcuts => "keyboard.svg",
+            Self::Spix => "screenshot.svg",
             Self::Updates => "arrow_sync.svg",
             Self::ClipX => "clipboard.svg",
         }
@@ -29,7 +29,7 @@ impl SettingsSection {
     pub(super) fn description(self) -> &'static str {
         match self {
             Self::General => "Aparência e inicialização do Órbita.",
-            Self::Shortcuts => "Configure os atalhos de captura do Órbita.",
+            Self::Spix => "Configure as capturas e os atalhos do Spix.",
             Self::Updates => "Versões do Órbita e dos apps integrados.",
             Self::ClipX => "Personalize o histórico, a pesquisa e a prévia do ClipX.",
         }
@@ -45,6 +45,15 @@ pub(crate) enum ClipXSection {
     Data,
 }
 impl ClipXSection {
+    pub(super) fn description(self) -> &'static str {
+        match self {
+            Self::List => "Organize os resultados do histórico e a leitura do conteúdo.",
+            Self::Window => "Escolha como a pesquisa abre e se comporta ao trocar de aplicativo.",
+            Self::Shortcuts => "Personalize as combinações para abrir e usar o ClipX.",
+            Self::Data => "Consulte o histórico local e os arquivos armazenados pelo ClipX.",
+        }
+    }
+
     pub(super) const ALL: [Self; 4] = [Self::List, Self::Window, Self::Shortcuts, Self::Data];
     pub(super) fn label(self) -> &'static str {
         match self {

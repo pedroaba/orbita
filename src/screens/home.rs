@@ -1,5 +1,5 @@
 use gpui_kit::{
-    Div, ParentElement, Stateful, Styled,
+    App, Div, ParentElement, Stateful, Styled,
     component::{Disableable, button::ButtonVariants},
     prelude::*,
     px,
@@ -44,7 +44,7 @@ fn application_card_component(app: ApplicationCardComponentProps) -> Stateful<Di
         .child(text(TextRole::Body, app.app_description))
 }
 
-pub(crate) fn home_screen(captures_enabled: bool) -> Div {
+pub(crate) fn home_screen(captures_enabled: bool, cx: &App) -> Div {
     let status = if !crate::captures::AVAILABLE {
         "Disponível no macOS"
     } else if captures_enabled {
@@ -100,9 +100,9 @@ pub(crate) fn home_screen(captures_enabled: bool) -> Div {
                                 .when(cfg!(target_os = "macos"), |card| card
                                     .hover(|style| style.border_color(use_theme().focus.rgb())))
                                 .child(text(TextRole::Metadata, if cfg!(target_os = "macos") {
-                                    "Abrir pesquisa · ⌘⇧V"
+                                    format!("Abrir pesquisa · {}", cx.global::<crate::clipx_shortcuts::ClipXShortcuts>().label(crate::clipx_shortcuts::ShortcutAction::OpenSearch))
                                 } else {
-                                    "Disponível no macOS"
+                                    "Disponível no macOS".to_owned()
                                 }).mt(spacing::S1))))
                         .child(application_card_component(ApplicationCardComponentProps {
                             icon_name: IconName::Cloud,
