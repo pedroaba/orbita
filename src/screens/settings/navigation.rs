@@ -9,7 +9,7 @@ pub(crate) enum SettingsSection {
     ClipX,
 }
 impl SettingsSection {
-    pub(crate) const ALL: [Self; 4] = [Self::General, Self::Spix, Self::Updates, Self::ClipX];
+    pub(crate) const ALL: [Self; 4] = [Self::General, Self::Updates, Self::Spix, Self::ClipX];
     pub(crate) fn label(self) -> &'static str {
         match self {
             Self::General => "Geral",

@@ -41,6 +41,13 @@ struct Orbita {
     _settings_keys: gpui_kit::Subscription,
 }
 
+#[derive(Clone)]
+struct OrbitaWindow {
+    handle: gpui_kit::AnyWindowHandle,
+    view: gpui_kit::Entity<Orbita>,
+}
+impl gpui_kit::Global for OrbitaWindow {}
+
 impl Orbita {
     fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         cx.observe_window_activation(window, |orbita, window, cx| {
@@ -71,7 +78,9 @@ impl Orbita {
             if window.window_handle() == window_id
                 && entity
                     .update(cx, |orbita, cx| {
-                        let handled = orbita.settings.record_clipx_shortcut(&event.keystroke, cx);
+                        let handled = orbita
+                            .settings
+                            .record_settings_shortcut(&event.keystroke, cx);
                         if handled {
                             cx.notify();
                         }
@@ -199,7 +208,7 @@ impl Render for Orbita {
 }
 
 #[cfg(target_os = "macos")]
-fn hide_zoom_button(window: &Window) {
+fn configure_native_window(window: &Window) {
     use objc2_app_kit::{NSView, NSWindowButton};
     use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 
@@ -217,7 +226,7 @@ fn hide_zoom_button(window: &Window) {
         native_window.setHasShadow(true);
 
         if let Some(button) = native_window.standardWindowButton(NSWindowButton::ZoomButton) {
-            button.setHidden(true);
+            button.setHidden(false);
         }
     }
 }
@@ -318,11 +327,9 @@ fn main() {
 fn open_orbita(cx: &mut App) {
     #[cfg(target_os = "macos")]
     cx.set_activation_policy(gpui_kit::ActivationPolicy::Regular);
-    if let Some(handle) = cx
-        .windows()
-        .iter()
-        .find_map(|window| window.downcast::<Orbita>())
-        && handle
+    if let Some(main) = cx.try_global::<OrbitaWindow>().cloned()
+        && main
+            .handle
             .update(cx, |_, window, _| window.activate_window())
             .is_ok()
     {
@@ -345,13 +352,37 @@ fn open_orbita(cx: &mut App) {
         ..Default::default()
     };
 
-    cx.open_window(options, |window, cx| {
+    let (handle, view) = gpui_kit::open_window(options, cx, |window, cx| {
         ThemeState::observe(window);
         #[cfg(target_os = "macos")]
-        hide_zoom_button(window);
+        configure_native_window(window);
 
         cx.new(|cx| Orbita::new(window, cx))
     })
     .expect("Não foi possível abrir a janela do Órbita");
+    cx.set_global(OrbitaWindow { handle, view });
     cx.activate(true);
+}
+
+#[cfg(target_os = "macos")]
+fn open_spix_settings(cx: &mut App) {
+    open_settings_section(screens::SettingsSection::Spix, cx);
+}
+
+#[cfg(target_os = "macos")]
+fn open_settings_section(section: screens::SettingsSection, cx: &mut App) {
+    open_orbita(cx);
+    if let Some(main) = cx.try_global::<OrbitaWindow>().cloned() {
+        let _ = main.handle.update(cx, |_, window, cx| {
+            main.view.update(cx, |orbita, cx| {
+                orbita.settings.cancel_shortcut_recording(cx);
+                orbita.set_route(RouteEnum::Settings);
+                orbita
+                    .settings
+                    .handle(screens::SettingsAction::Section(section), cx);
+                cx.notify();
+            });
+            window.activate_window();
+        });
+    }
 }

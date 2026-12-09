@@ -1,6 +1,4 @@
 #[cfg(target_os = "macos")]
-mod appearance;
-#[cfg(target_os = "macos")]
 mod capture;
 mod clipboard;
 mod color_math;
@@ -23,7 +21,7 @@ pub(crate) mod preferences;
 #[cfg(target_os = "macos")]
 mod termination;
 #[cfg(target_os = "macos")]
-mod tray;
+pub(crate) mod tray;
 #[cfg(target_os = "macos")]
 mod workflow;
 
@@ -106,7 +104,7 @@ pub(crate) fn init(cx: &mut App, demo: bool) {
 #[cfg(target_os = "macos")]
 fn update_activation_policy(cx: &mut App) {
     if cx.windows().is_empty() {
-        let policy = if enabled(cx) {
+        let policy = if tray::is_installed(cx) {
             gpui_kit::ActivationPolicy::Accessory
         } else {
             gpui_kit::ActivationPolicy::Regular

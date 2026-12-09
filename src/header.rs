@@ -1,22 +1,10 @@
-use gpui_kit::{Div, component::button::Button, div, prelude::*};
+use gpui_kit::{Div, prelude::*};
 
 use crate::{
-    components::{IconName, TextRole, icon, icon_button, row, text},
-    state::{RouteEnum, ThemeEnum, ThemeState, use_theme},
+    components::{IconName, TextRole, icon, row, text},
+    state::{RouteEnum, use_theme},
     theme::{BAR_HEIGHT, RgbExt, toolbar_tokens},
 };
-
-fn toggle_theme_component() -> Button {
-    let theme_icon_name = match ThemeState::current() {
-        ThemeEnum::Dark => IconName::Moon,
-        ThemeEnum::Light => IconName::Sun,
-    };
-
-    icon_button("toggle-theme", theme_icon_name.path())
-        .accessibility_label("Alternar tema")
-        .tooltip("Alternar tema")
-        .on_click(|_, _, cx| ThemeState::toggle(cx))
-}
 
 fn route_label_component(route: RouteEnum, section: Option<&'static str>) -> Div {
     let theme = use_theme();
@@ -56,6 +44,4 @@ pub fn header_component(route: RouteEnum, section: Option<&'static str>) -> Div 
         .border_b_1()
         .border_color(theme.border.rgb())
         .child(route_label_component(route, section))
-        .child(div().flex_1())
-        .child(toggle_theme_component())
 }

@@ -31,7 +31,7 @@ pub(crate) fn settings_screen(
     let content = match settings.section {
         SettingsSection::General => general::render(settings, &on_action, cx),
         SettingsSection::ClipX => clipx::render(settings, &on_action, cx),
-        SettingsSection::Spix => spix::render(&on_action),
+        SettingsSection::Spix => spix::render(settings, &on_action, cx),
         SettingsSection::Updates => updates::render(&on_action),
     };
     column()

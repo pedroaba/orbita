@@ -21,6 +21,8 @@ pub(crate) struct SettingsState {
     pub(super) application_error: Option<String>,
     pub(crate) section: SettingsSection,
     pub(super) clipx_section: ClipXSection,
+    pub(super) spix_pending: [Option<String>; 2],
+    pub(super) recording_spix: Option<usize>,
     pub(super) recording_shortcut: Option<ShortcutAction>,
     pub(crate) preferences: Preferences,
     pub(crate) theme_preference: ThemePreference,
@@ -40,6 +42,8 @@ impl SettingsState {
             section: SettingsSection::General,
             clipx_section: ClipXSection::default(),
             recording_shortcut: None,
+            recording_spix: None,
+            spix_pending: [None, None],
             preferences: cx.global::<Preferences>().clone(),
             theme_preference: ThemeState::preference(),
             message: None,
@@ -203,12 +207,18 @@ impl SettingsState {
                     _ => {}
                 }
             }
-            SettingsAction::CaptureShortcuts => {
+            SettingsAction::RecordSpix(index) => {
+                self.cancel_shortcut_recording(cx);
+                self.recording_spix = Some(index);
                 #[cfg(target_os = "macos")]
-                if let Err(error) = crate::shortcuts::open_settings(cx) {
-                    self.message = Some(format!("Não foi possível abrir os atalhos: {error}"));
-                    self.message_error = true;
+                {
+                    crate::clipboard::set_shortcut_recording(true, cx);
+                    crate::shortcuts::set_recording(true, cx);
                 }
+            }
+            SettingsAction::KeyboardSettings => {
+                self.cancel_shortcut_recording(cx);
+                cx.open_url("x-apple.systempreferences:com.apple.Keyboard-Settings.extension");
             }
             SettingsAction::Releases => cx.open_url("https://github.com/pedroaba/orbita/releases"),
             SettingsAction::DataFolder => {

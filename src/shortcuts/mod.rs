@@ -1,8 +1,8 @@
 mod macos;
-mod settings;
+pub(crate) mod settings;
 
 use global_hotkey::{GlobalHotKeyEvent, HotKeyState, hotkey::HotKey};
-use gpui_kit::{AnyWindowHandle, App, Global};
+use gpui_kit::{App, Global};
 
 use crate::captures::{self, CaptureMode, preferences};
 
@@ -17,7 +17,6 @@ struct Shortcuts {
     configured: Option<[HotKey; 2]>,
     registration: Option<Registration>,
     error: Option<String>,
-    window: Option<AnyWindowHandle>,
     recording: bool,
 }
 impl Global for Shortcuts {}
@@ -47,18 +46,8 @@ pub(crate) fn init(cx: &mut App) {
         ..Default::default()
     });
     set_enabled(captures::enabled(cx), cx);
-    cx.on_window_closed(|cx, id| {
-        if cx
-            .global::<Shortcuts>()
-            .window
-            .is_some_and(|window| window.window_id() == id)
-        {
-            cx.global_mut::<Shortcuts>().window = None;
-            set_recording(false, cx);
-        }
-    })
-    .detach();
-
+    cx.observe_global::<Shortcuts>(|cx| crate::captures::tray::sync(cx))
+        .detach();
     let (sender, receiver) = async_channel::bounded(4);
     GlobalHotKeyEvent::set_event_handler(Some(move |event: GlobalHotKeyEvent| {
         if event.state == HotKeyState::Pressed {
@@ -87,6 +76,11 @@ pub(crate) fn init(cx: &mut App) {
         }
     })
     .detach();
+}
+
+pub(crate) fn bindings(cx: &App) -> Option<[HotKey; 2]> {
+    cx.try_global::<Shortcuts>()
+        .and_then(|state| state.registration.as_ref().and_then(Registration::active))
 }
 
 pub(crate) fn set_enabled(enabled: bool, cx: &mut App) {

@@ -5,7 +5,9 @@ use gpui_kit::{App, Keystroke};
 
 impl SettingsState {
     pub(crate) fn cancel_shortcut_recording(&mut self, cx: &mut App) {
-        if self.recording_shortcut.take().is_none() {
+        let clipx = self.recording_shortcut.take().is_some();
+        let spix = self.recording_spix.take().is_some();
+        if !clipx && !spix {
             return;
         }
         #[cfg(target_os = "macos")]
@@ -24,6 +26,38 @@ impl SettingsState {
             crate::clipboard::set_shortcut_recording(true, cx);
             crate::shortcuts::set_recording(true, cx);
         }
+    }
+    pub(crate) fn record_settings_shortcut(&mut self, key: &Keystroke, cx: &mut App) -> bool {
+        if self.recording_spix.is_some() {
+            if key.is_modifier_key() {
+                return true;
+            }
+            if key.key == "escape" || key.key == "tab" {
+                self.cancel_shortcut_recording(cx);
+                self.message = None;
+                self.message_error = false;
+                return key.key != "tab";
+            }
+            #[cfg(target_os = "macos")]
+            match crate::shortcuts::settings::record(
+                self.recording_spix.unwrap(),
+                key,
+                &mut self.spix_pending,
+                cx,
+            ) {
+                Ok(()) => {
+                    self.cancel_shortcut_recording(cx);
+                    self.message = None;
+                    self.message_error = false;
+                }
+                Err(error) => {
+                    self.message = Some(error);
+                    self.message_error = true;
+                }
+            }
+            return true;
+        }
+        self.record_clipx_shortcut(key, cx)
     }
     pub(crate) fn record_clipx_shortcut(&mut self, key: &Keystroke, cx: &mut App) -> bool {
         let Some(action) = self.recording_shortcut else {

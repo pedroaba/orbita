@@ -7,6 +7,8 @@ fn settings() -> SettingsState {
         section: SettingsSection::General,
         clipx_section: ClipXSection::default(),
         recording_shortcut: None,
+        recording_spix: None,
+        spix_pending: [None, None],
         preferences: Preferences::default(),
         theme_preference: ThemePreference::Light,
         message: None,

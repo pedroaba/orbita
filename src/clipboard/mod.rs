@@ -17,7 +17,7 @@ use gpui_kit::{App, Global, Task};
 
 pub(crate) use history::ClipboardHistory;
 pub(crate) use hotkey::{
-    configure as configure_shortcuts, handle as handle_hotkey,
+    active as active_shortcut, configure as configure_shortcuts, handle as handle_hotkey,
     set_recording as set_shortcut_recording,
 };
 pub(crate) use window::{OpenClipboard, open};
@@ -70,6 +70,7 @@ pub(crate) fn init(cx: &mut App) {
 
     window::init(cx);
     hotkey::init(cx);
+    crate::captures::tray::sync(cx);
 }
 
 fn send(event: event::ClipboardEvent, cx: &mut App) -> Result<(), String> {

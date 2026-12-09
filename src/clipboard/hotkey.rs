@@ -67,6 +67,15 @@ fn resume(cx: &mut App) {
         }
     }
 }
+pub(crate) fn active(cx: &App) -> Option<HotKey> {
+    cx.try_global::<ClipboardHotkey>().and_then(|state| {
+        state
+            .registration
+            .as_ref()
+            .map(|registration| registration.key)
+    })
+}
+
 pub(crate) fn set_recording(recording: bool, cx: &mut App) {
     if !cx.has_global::<ClipboardHotkey>() {
         return;
@@ -78,6 +87,7 @@ pub(crate) fn set_recording(recording: bool, cx: &mut App) {
     } else {
         resume(cx);
     }
+    crate::captures::tray::sync(cx);
 }
 pub(crate) fn configure(config: ClipXShortcuts, cx: &mut App) -> Result<(), String> {
     let desired = config

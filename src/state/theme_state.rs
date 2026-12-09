@@ -104,18 +104,6 @@ impl ThemeState {
         Self::preview(None, cx);
         Ok(())
     }
-
-    pub(crate) fn toggle(cx: &mut App) {
-        let preference = match Self::current() {
-            ThemeEnum::Light => ThemePreference::Dark,
-            ThemeEnum::Dark => ThemePreference::Light,
-        };
-        if let Err(error) = Self::apply(preference, cx) {
-            eprintln!("Não foi possível guardar o tema do Órbita: {error}");
-            PREFERENCE.set(preference);
-            Self::preview(None, cx);
-        }
-    }
 }
 
 fn path() -> io::Result<PathBuf> {
