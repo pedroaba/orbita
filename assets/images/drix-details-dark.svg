@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="372" viewBox="0 0 640 372" fill="none">
+<defs>
+<linearGradient id="base" x1="0" y1="0" x2="640" y2="372" gradientUnits="userSpaceOnUse"><stop stop-color="#38245d"/><stop offset=".55" stop-color="#1b1729"/><stop offset="1" stop-color="#28203f"/></linearGradient>
+<linearGradient id="wave" x1="310" y1="380" x2="540" y2="140" gradientUnits="userSpaceOnUse"><stop stop-color="#28203f"/><stop offset=".7" stop-color="#7550d4" stop-opacity=".65"/><stop offset="1" stop-color="#7550d4" stop-opacity=".08"/></linearGradient>
+<linearGradient id="edge" x1="0" y1="360" x2="640" y2="180" gradientUnits="userSpaceOnUse"><stop stop-color="#af93fb" stop-opacity=".05"/><stop offset=".65" stop-color="#af93fb" stop-opacity=".65"/><stop offset="1" stop-color="#af93fb" stop-opacity=".1"/></linearGradient>
+</defs>
+<path fill="url(#base)" d="M0 0h640v372H0z"/>
+<path d="M-40 335C115 205 208 440 366 303S530 102 680 127V400H-40Z" fill="url(#wave)"/>
+<path d="M-40 335C115 205 208 440 366 303S530 102 680 127" stroke="url(#edge)" stroke-width="1.5"/>
+<path d="M-30 380C135 270 270 394 403 302S568 192 680 227V400H-30Z" fill="url(#wave)" opacity=".65"/>
+<path d="M-30 380C135 270 270 394 403 302S568 192 680 227" stroke="url(#edge)"/>
+</svg>

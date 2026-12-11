@@ -7,6 +7,8 @@ pub(crate) const ORBITA_LOGO: &str = "brand/orbita.png";
 pub(crate) const THEME_LIGHT: &str = "images/theme-light.png";
 pub(crate) const THEME_DARK: &str = "images/theme-dark.png";
 pub(crate) const THEME_SYSTEM: &str = "images/theme-system.png";
+pub(crate) const DRIX_EMPTY_LIGHT: &str = "images/drix-empty-light.svg";
+pub(crate) const DRIX_EMPTY_DARK: &str = "images/drix-empty-dark.svg";
 
 pub(crate) const ORBITA_LOGO_BYTES: &[u8] = include_bytes!("../assets/brand/orbita.png");
 
@@ -30,7 +32,28 @@ struct BackgroundAssets;
 #[folder = "assets/images/"]
 #[prefix = "images/"]
 #[include = "*.png"]
+#[include = "drix-empty-*.svg"]
+#[include = "drix-details-*.svg"]
 struct ImageAssets;
+
+#[derive(RustEmbed)]
+#[folder = "assets/onix/icons/fluent/files/96/color/"]
+#[prefix = "file-icons/"]
+#[include = "pdf.svg"]
+#[include = "docx.svg"]
+#[include = "xlsx.svg"]
+#[include = "zip.svg"]
+#[include = "photo.svg"]
+#[include = "video.svg"]
+#[include = "txt.svg"]
+struct FileIconAssets;
+
+#[derive(RustEmbed)]
+#[folder = "assets/onix/icons/brands/"]
+#[prefix = "provider-icons/"]
+#[include = "*.svg"]
+#[include = "*.png"]
+struct ProviderIconAssets;
 
 impl AssetSource for AppAssets {
     fn load(&self, path: &str) -> gpui_kit::Result<Option<Cow<'static, [u8]>>> {
@@ -52,8 +75,16 @@ impl AssetSource for AppAssets {
         }
         Ok(Self::get(path)
             .or_else(|| BackgroundAssets::get(path))
+            .or_else(|| FileIconAssets::get(path))
+            .or_else(|| ProviderIconAssets::get(path))
             .or_else(|| match path {
-                THEME_LIGHT | THEME_DARK | THEME_SYSTEM => ImageAssets::get(path),
+                THEME_LIGHT
+                | THEME_DARK
+                | THEME_SYSTEM
+                | DRIX_EMPTY_LIGHT
+                | DRIX_EMPTY_DARK
+                | "images/drix-details-dark.svg"
+                | "images/drix-details-light.svg" => ImageAssets::get(path),
                 _ => None,
             })
             .map(|asset| asset.data))
@@ -62,6 +93,8 @@ impl AssetSource for AppAssets {
     fn list(&self, path: &str) -> gpui_kit::Result<Vec<SharedString>> {
         Ok(Self::iter()
             .chain(BackgroundAssets::iter())
+            .chain(FileIconAssets::iter())
+            .chain(ProviderIconAssets::iter())
             .chain(ImageAssets::iter())
             .chain([Cow::Borrowed(ORBITA_LOGO)])
             .filter(|name| name.starts_with(path))

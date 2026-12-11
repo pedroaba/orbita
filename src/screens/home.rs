@@ -104,11 +104,15 @@ pub(crate) fn home_screen(captures_enabled: bool, cx: &App) -> Div {
                                 } else {
                                     "Disponível no macOS".to_owned()
                                 }).mt(spacing::S1))))
-                        .child(application_card_component(ApplicationCardComponentProps {
-                            icon_name: IconName::Cloud,
-                            app_name: "DriX",
-                            app_description: "Acesse seus arquivos na nuvem.",
-                        })),
+                        .child(button("open-drix").ghost().w_full().h(px(188.)).p_0().border_0()
+                            .accessibility_label("Abrir DriX")
+                            .disabled(!crate::drives::enabled(cx))
+                            .on_click(|_, _, cx| crate::drives::open(cx))
+                            .child(application_card_component(ApplicationCardComponentProps {
+                                icon_name: IconName::Cloud,
+                                app_name: "DriX",
+                                app_description: "Acesse seus arquivos na nuvem.",
+                            }).w_full().child(text(TextRole::Metadata, if crate::drives::enabled(cx) { "Abrir explorador" } else { "Desativado em Apps" }).mt(spacing::S1)))) ,
                 ),
         )
 }

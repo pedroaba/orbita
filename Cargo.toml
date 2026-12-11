@@ -4,9 +4,22 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.100"
 
+[build-dependencies]
+dotenvy = "0.15"
+
 [dependencies]
+async-channel = "2"
+axum = "0.8"
+base64 = "0.22"
+rand = "0.9"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "sync", "time"] }
+url = "2"
+uuid = "1"
+jsonwebtoken = { version = "10", default-features = false, features = ["rust_crypto"] }
+sha2 = "0.10"
 gpui-kit = { version = "0.12", default-features = false, features = ["gpui-pre", "component", "x11"] }
-image = { version = "0.25", default-features = false, features = ["png"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "gif"] }
 tiny-skia = "0.12"
 tempfile = "3.27"
 dirs = "5"
@@ -18,7 +31,7 @@ serde_json = "1"
 [target.'cfg(target_os = "macos")'.dependencies]
 core-graphics = { version = "0.25", features = ["elcapitan"] }
 rusqlite = { version = "0.43", features = ["bundled"] }
-sha2 = "0.10"
+keyring = { version = "3.6.3", features = ["apple-native"] }
 opentelemetry = { version = "0.31", default-features = false, features = ["logs", "trace"] }
 opentelemetry_sdk = { version = "0.31", default-features = false, features = ["logs", "trace"] }
 opentelemetry-appender-tracing = { version = "0.31", default-features = false }
@@ -30,7 +43,6 @@ raw-window-handle = "0.6"
 objc2 = "0.6"
 block2 = "0.6"
 objc2-uniform-type-identifiers = { version = "0.3", default-features = false, features = ["UTCoreTypes", "UTType"] }
-async-channel = "2"
 global-hotkey = "0.7"
 objc2-foundation = { version = "0.3", default-features = false, features = [
     "NSArray", "NSBundle", "NSData", "NSDictionary", "NSError", "NSString", "NSURL",

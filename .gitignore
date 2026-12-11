@@ -6,3 +6,11 @@
 # macOS filesystem metadata
 .DS_Store
 ._*
+
+# Local Microsoft app configuration
+.env
+.env.*
+!.env.example
+
+# Machine-local development signing certificate
+/.cargo/macos-signing-identity

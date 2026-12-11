@@ -328,6 +328,11 @@ pub mod window_tokens {
 }
 
 pub mod motion_tokens {
+    /// Matches the supplied loading reference: a continuous 1.2 s cycle.
+    pub const PREVIEW_LOADING_MS: u64 = 1200;
+    /// Twelve 140 ms frames in the supplied cloud-loading reference.
+    pub const CLOUD_LOADING_MS: u64 = 1680;
+    pub const PREVIEW_REVEAL_MS: u64 = 200;
     use super::Duration;
 
     pub const DIALOG_DURATION: Duration = Duration::from_millis(200);

@@ -13,6 +13,7 @@ mod assets;
 mod captures;
 mod clipx_shortcuts;
 mod components;
+mod drives;
 mod header;
 mod kit_theme;
 mod login_startup;
@@ -264,6 +265,7 @@ fn main() {
         kit_theme::init(cx);
         preferences::Preferences::init(cx);
         clipx_shortcuts::ClipXShortcuts::init(cx);
+        drives::init(cx);
 
         #[cfg(target_os = "macos")]
         telemetry::init_ui(cx);
@@ -287,6 +289,7 @@ fn main() {
             disabled: false,
             name: "Órbita".into(),
             items: vec![
+                MenuItem::action("Abrir DriX", drives::OpenDrives),
                 #[cfg(target_os = "macos")]
                 MenuItem::action("Abrir ClipX", clipboard::OpenClipboard),
                 #[cfg(target_os = "macos")]

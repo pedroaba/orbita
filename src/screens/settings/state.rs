@@ -36,7 +36,11 @@ impl SettingsState {
     pub(crate) fn new(cx: &App) -> Self {
         Self {
             applications: std::array::from_fn(|index| ApplicationState {
-                enabled: index != CAPTURES_INDEX || crate::captures::enabled(cx),
+                enabled: match index {
+                    CAPTURES_INDEX => crate::captures::enabled(cx),
+                    2 => crate::drives::enabled(cx),
+                    _ => true,
+                },
             }),
             application_error: None,
             section: SettingsSection::General,
@@ -63,6 +67,9 @@ impl SettingsState {
             if self.application_error.is_some() {
                 return;
             }
+        }
+        if index == 2 {
+            crate::drives::set_enabled(enabled, cx);
         }
         self.applications[index].enabled = enabled;
     }
