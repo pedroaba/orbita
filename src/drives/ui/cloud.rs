@@ -50,7 +50,11 @@ impl DrivesView {
             return;
         }
         self.stop_listing();
+        let section = self.explorer.section;
         self.explorer.reset(false);
+        if section == Section::Providers {
+            self.explorer.navigate(section);
+        }
         self.restore_cached_items();
         self.previews.clear();
         self.cloud.authenticating = true;
@@ -173,7 +177,11 @@ impl DrivesView {
                                 sequence,
                                 ..Default::default()
                             };
+                            let section = view.explorer.section;
                             view.explorer.reset(false);
+                            if section == Section::Providers {
+                                view.explorer.navigate(section);
+                            }
                         }
                         view.load_cloud(false, false, cx);
                     }
@@ -195,7 +203,11 @@ impl DrivesView {
                             view.cloud.loaded.clear();
                             view.cloud.next.clear();
                             if !view.explorer.demo {
+                                let section = view.explorer.section;
                                 view.explorer.reset(false);
+                                if section == Section::Providers {
+                                    view.explorer.navigate(section);
+                                }
                             }
                         }
                         view.cloud.error =

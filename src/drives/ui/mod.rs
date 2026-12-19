@@ -3,6 +3,7 @@ mod cloud;
 mod dialogs;
 mod inspector;
 mod preview;
+mod providers;
 mod results;
 
 use super::state::{Dialog, Explorer, Filters, ItemType, Provider, Scenario, Section, SortOrder};
@@ -27,6 +28,7 @@ use gpui_kit::{
 enum Action {
     RetryPreview(u64),
     OpenProvider(u64),
+    OpenCloudFiles,
     CopyLink(u64),
     Connect,
     CancelLogin,
@@ -189,6 +191,16 @@ impl DrivesView {
                 self.previews.remove(id);
                 cx.notify();
                 return;
+            }
+            Action::OpenCloudFiles => {
+                if self.cloud.account.is_none() || self.cloud.disconnecting {
+                    return;
+                }
+                self.stop_listing();
+                self.previews.clear();
+                self.explorer.reset(false);
+                self.explorer.navigate(Section::OneDrive);
+                self.restore_cached_items();
             }
             Action::OpenProvider(id) => {
                 self.open_cloud_file(id, cx);
@@ -379,6 +391,7 @@ impl DrivesView {
             self.cloud.authenticating || self.cloud.restoring || self.cloud.disconnecting;
         let disabled = match &action {
             Action::Connect | Action::Disconnect | Action::Demo(_) => auth_busy,
+            Action::OpenCloudFiles => auth_busy || self.cloud.account.is_none(),
             Action::OpenProvider(id) | Action::CopyLink(id) => {
                 self.explorer.demo || self.cloud_item_url(*id).is_none()
             }

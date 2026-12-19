@@ -6,7 +6,7 @@ use crate::{
     theme::RgbExt,
 };
 use gpui_kit::{
-    Context, Div, Stateful,
+    Context, Div,
     component::{Icon, Selectable, button::ButtonVariants},
     prelude::*,
     px,
@@ -314,9 +314,19 @@ impl DrivesView {
                             )
                             .child(self.action_button(
                                 "cloud-retry",
-                                "Tentar novamente",
+                                if self.explorer.section == Section::Providers
+                                    && self.cloud.account.is_some()
+                                {
+                                    "Abrir arquivos e tentar novamente"
+                                } else {
+                                    "Tentar novamente"
+                                },
                                 "arrow_sync.svg",
-                                if self.cloud.retry_append {
+                                if self.explorer.section == Section::Providers
+                                    && self.cloud.account.is_some()
+                                {
+                                    Action::OpenCloudFiles
+                                } else if self.cloud.retry_append {
                                     Action::MoreCloud
                                 } else if self.cloud.account.is_some() {
                                     Action::RefreshCloud
@@ -422,25 +432,6 @@ impl DrivesView {
                 .text_size(px(11.))
                 .truncate(),
             )
-    }
-    pub(super) fn providers(&self, cx: &mut Context<Self>) -> Stateful<Div> {
-        let theme = use_theme();
-        column().id("providers-scroll").flex_1().min_h_0().overflow_y_scroll().p(px(32.)).gap(px(20.))
-            .child(text(TextRole::PageTitle, "Provedores").text_size(px(24.)))
-            .child(text(TextRole::Body, "Gerencie as contas de armazenamento do DriX."))
-            .child(column().p(px(16.)).gap(px(12.)).rounded(px(8.)).border_1().border_color(theme.border.rgb()).bg(theme.card.rgb())
-                .child(row().items_center().gap(px(12.))
-                    .child(Icon::default().path("cloud.svg").size(px(24.)).text_color(theme.muted_foreground.rgb()))
-                    .child(column().flex_1().child(text(TextRole::Label,"OneDrive")).child(text(TextRole::Metadata,self.cloud.account.clone().unwrap_or_else(|| "Conta Microsoft pessoal · Não conectado".into()))))
-                    .child(self.action_button("connect", if self.cloud.authenticating { "Cancelar login" } else if self.cloud.disconnecting { "Desconectando…" } else if self.cloud.restoring { "Restaurando…" } else if self.cloud.account.is_some() { "Desconectar" } else { "Conectar" }, "cloud.svg", if self.cloud.authenticating { Action::CancelLogin } else if self.cloud.account.is_some() { Action::Disconnect } else { Action::Connect }, cx)))
-                .child(text(TextRole::Body,"Acesso de leitura aos seus arquivos. As pastas são carregadas conforme você navega.").whitespace_normal())
-                .child(self.action_button("index", "Atualizar índice completo", "arrow_sync.svg", Action::Unavailable("A indexação completa ainda não está disponível. Navegue pelas pastas para carregar seus arquivos."), cx)))
-            .child(text(TextRole::SmallLabel,"Próximos provedores"))
-            .children([("Google Drive", theme.google_drive), ("Dropbox", theme.dropbox)].into_iter().enumerate().map(|(index,(name,color))|
-                row().id(("provider-card",index)).items_center().gap(px(12.)).p(px(16.)).rounded(px(8.)).border_1().border_color(theme.border.rgb())
-                    .child(Icon::default().path("cloud.svg").size(px(24.)).text_color(color.rgb()))
-                    .child(text(TextRole::Label,name).flex_1()).child(text(TextRole::Metadata,"Em breve"))))
-            .when(!self.explorer.demo, |el| el.child(self.action_button("providers-demo", "Explorar demonstração", "apps.svg", Action::Demo(true), cx).primary()))
     }
     pub(super) fn scenario_actions(&self, cx: &mut Context<Self>) -> Div {
         column()
