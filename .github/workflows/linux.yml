@@ -45,3 +45,29 @@ jobs:
       - uses: actions/checkout@v4
       - run: rustup show
       - run: cargo test --locked --bin orbita
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: orbita-linux-amd64
+          path: packages
+      - name: Publish version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="$GITHUB_REF_NAME"
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          test "$tag" = "v$version"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" packages/*.deb --clobber
+          else
+            gh release create "$tag" packages/*.deb --verify-tag --title "Órbita $tag" --notes-from-tag
+          fi
