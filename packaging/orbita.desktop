@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Órbita
+Comment=Aplicativos integrados ao Órbita
+Exec=orbita
+Icon=orbita
+Terminal=false
+Categories=Utility;

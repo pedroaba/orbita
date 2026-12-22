@@ -1,4 +1,4 @@
-#[cfg(not(target_os = "macos"))]
+#[cfg(not(any(target_os = "macos", target_os = "linux")))]
 use std::io;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -9,7 +9,7 @@ pub(crate) enum LoginStatus {
 }
 
 pub(crate) fn is_supported() -> bool {
-    cfg!(target_os = "macos")
+    cfg!(any(target_os = "macos", target_os = "linux"))
 }
 
 #[cfg(target_os = "macos")]
@@ -233,12 +233,78 @@ mod macos {
 #[cfg(target_os = "macos")]
 pub(crate) use macos::{set_enabled, status};
 
-#[cfg(not(target_os = "macos"))]
+#[cfg(target_os = "linux")]
+mod linux {
+    use std::{
+        fs,
+        io::{self, Write},
+        path::{Path, PathBuf},
+    };
+
+    use super::LoginStatus;
+
+    fn entry_path() -> io::Result<PathBuf> {
+        let directory = dirs::config_dir().ok_or(io::ErrorKind::NotFound)?;
+        Ok(directory.join("autostart/com.pedroaba.orbita.desktop"))
+    }
+
+    pub(crate) fn status() -> io::Result<LoginStatus> {
+        match fs::read_to_string(entry_path()?) {
+            Ok(contents) if contents.lines().any(|line| line.trim() == "Hidden=true") => {
+                Ok(LoginStatus::Disabled)
+            }
+            Ok(_) => Ok(LoginStatus::Enabled),
+            Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(LoginStatus::Disabled),
+            Err(error) => Err(error),
+        }
+    }
+
+    fn desktop_entry(executable: &Path) -> io::Result<String> {
+        let executable = executable.to_str().ok_or(io::ErrorKind::InvalidData)?;
+        if executable.contains(['\n', '\r', '\0']) {
+            return Err(io::ErrorKind::InvalidData.into());
+        }
+        // Exec field codes are expanded even within quoted arguments. Backslashes
+        // pass through both desktop-entry string escaping and Exec quoting.
+        let executable = executable
+            .replace('\\', "\\\\\\\\")
+            .replace('"', "\\\\\"")
+            .replace('`', "\\\\`")
+            .replace('$', "\\\\$")
+            .replace('%', "%%");
+        Ok(format!(
+            "[Desktop Entry]\nType=Application\nName=Órbita\nExec=\"{executable}\"\nTerminal=false\n"
+        ))
+    }
+
+    pub(crate) fn set_enabled(enabled: bool) -> io::Result<LoginStatus> {
+        let path = entry_path()?;
+        if enabled {
+            let directory = path.parent().ok_or(io::ErrorKind::NotFound)?;
+            fs::create_dir_all(directory)?;
+            let mut file = tempfile::NamedTempFile::new_in(directory)?;
+            file.write_all(desktop_entry(&std::env::current_exe()?)?.as_bytes())?;
+            file.persist(&path)?;
+        } else {
+            match fs::remove_file(&path) {
+                Ok(()) => {}
+                Err(error) if error.kind() == io::ErrorKind::NotFound => {}
+                Err(error) => return Err(error),
+            }
+        }
+        status()
+    }
+}
+
+#[cfg(target_os = "linux")]
+pub(crate) use linux::{set_enabled, status};
+
+#[cfg(not(any(target_os = "macos", target_os = "linux")))]
 pub(crate) fn status() -> io::Result<LoginStatus> {
     Ok(LoginStatus::Disabled)
 }
 
-#[cfg(not(target_os = "macos"))]
+#[cfg(not(any(target_os = "macos", target_os = "linux")))]
 pub(crate) fn set_enabled(_: bool) -> io::Result<LoginStatus> {
     Err(io::ErrorKind::Unsupported.into())
 }

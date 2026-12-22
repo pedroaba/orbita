@@ -88,7 +88,7 @@ impl Item {
         }
     }
     pub fn detailed_date(&self) -> String {
-        #[cfg(target_os = "macos")]
+        #[cfg(any(target_os = "macos", target_os = "linux"))]
         if let Ok(timestamp) = self.modified.parse::<jiff::Timestamp>() {
             return timestamp
                 .to_zoned_datetime(jiff::tz::TimeZone::system())

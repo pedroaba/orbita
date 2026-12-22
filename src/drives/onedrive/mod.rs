@@ -138,9 +138,9 @@ impl Service {
         revision: u64,
         cancellation: &mut watch::Receiver<u64>,
     ) -> Result<Reply, Failure> {
-        if !cfg!(target_os = "macos") {
+        if !cfg!(any(target_os = "macos", target_os = "linux")) {
             return Err(
-                "A conexão com o OneDrive está disponível no macOS nesta versão."
+                "A conexão com o OneDrive está disponível no macOS e Linux nesta versão."
                     .to_owned()
                     .into(),
             );

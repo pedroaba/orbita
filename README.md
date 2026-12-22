@@ -38,6 +38,10 @@ Ao acessar a sessão OneDrive pela primeira vez com essa identidade, o macOS pod
 
 Para conferir a assinatura sem abrir o aplicativo: `python3 scripts/run-macos.py --sign-only target/debug/orbita`. Nos demais sistemas, o runner não é aplicado.
 
+### Desenvolvimento no Linux
+
+O porte está em andamento para Ubuntu, GNOME e KDE Plasma em X11 e Wayland. Consulte o [procedimento de compilação e matriz de validação](docs/linux-port.md).
+
 ### Capturas no Órbita
 
 Para compilar, use Rust 1.100 ou mais recente. Para que o macOS atribua a autorização ao Órbita, abra o pacote pelo LaunchServices:
@@ -72,7 +76,7 @@ No macOS, use **Conectar OneDrive** e autorize o acesso de leitura no navegador.
 
 As pastas são carregadas sob demanda, em páginas de até 200 itens. Use **Carregar mais** para continuar e **Atualizar** para recarregar a pasta atual. Busca, filtros e Recentes usam os itens já carregados nesta sessão; não representam uma pesquisa completa na nuvem. Dê duplo clique ou pressione Enter para abrir uma pasta ou abrir um arquivo no navegador. Metadados ficam apenas em memória. Imagens e vídeos carregam miniaturas do OneDrive nos cards visíveis e no painel de detalhes. A listagem de pastas usa uma sobreposição central com nuvem, anel roxo e fundo atenuado; a navegação continua disponível. O desenho e os placeholders são gerados pelo GPUI, sem GIF. As funções reutilizáveis `loading_overlay`, `loading_indicator` e `loading_placeholder` ficam em `src/components/loading.rs`. Durante a busca de miniaturas, a prévia mostra um anel roxo animado; ao concluir, a imagem aparece suavemente. A animação respeita a redução de movimento. São feitas até quatro buscas simultâneas, com até 48 prévias em memória, descartadas ao desconectar ou fechar a janela. Quando uma prévia falha ou não está disponível, o ícone permanece e o painel permite tentar novamente. Favoritos e Lixeira reais, transferências e indexação completa ainda não estão disponíveis. Google Drive e Dropbox aparecem como **Em breve**.
 
-Para configurar outro checkout, copie `.env.example` para `.env` e preencha `ONEDRIVE_CLIENT_ID` com o identificador público do aplicativo Microsoft. O cadastro deve aceitar contas pessoais e ter `http://localhost` como redirecionamento de aplicativo desktop. Não é usado client secret. O build incorpora apenas o client ID, permitindo executar o pacote fora do terminal; uma variável de ambiente `ONEDRIVE_CLIENT_ID` pode substituí-lo em execução. O `.env` não deve ser versionado. Em outros sistemas, o DriX mantém a demonstração e informa que a conexão está disponível apenas no macOS.
+Para configurar outro checkout, copie `.env.example` para `.env` e preencha `ONEDRIVE_CLIENT_ID` com o identificador público do aplicativo Microsoft. O cadastro deve aceitar contas pessoais e ter `http://localhost` como redirecionamento de aplicativo desktop. Não é usado client secret. O build incorpora apenas o client ID, permitindo executar o pacote fora do terminal; uma variável de ambiente `ONEDRIVE_CLIENT_ID` pode substituí-lo em execução. O `.env` não deve ser versionado. No Linux, o DriX usa o Secret Service do ambiente gráfico para guardar a credencial; a validação em Ubuntu está em andamento. Em outros sistemas, o DriX mantém a demonstração.
 
 O código está em `src/drives/`, com autenticação, Keychain e Microsoft Graph em `onedrive/`, separados da interface GPUI.
 

@@ -1,0 +1,47 @@
+name: Linux builds
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    env:
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_PROFILE_TEST_DEBUG: 0
+      ONEDRIVE_CLIENT_ID: ${{ vars.ONEDRIVE_CLIENT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config clang dpkg-dev libdbus-1-dev \
+            libfontconfig1-dev libfreetype-dev libxkbcommon-dev libxkbcommon-x11-dev \
+            libwayland-dev libxcb1-dev libx11-dev libvulkan-dev
+      - name: Install Rust toolchain
+        run: rustup show
+      - name: Run unit tests
+        run: cargo test --locked --bin orbita
+      - name: Build release binary
+        run: cargo build --locked --release
+      - name: Create DEB
+        run: bash scripts/bundle-linux.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: orbita-linux-amd64
+          path: target/packages/*.deb
+          if-no-files-found: error
+  macos:
+    if: startsWith(github.ref, 'refs/heads/') || github.event_name == 'pull_request'
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup show
+      - run: cargo test --locked --bin orbita

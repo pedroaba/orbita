@@ -148,20 +148,28 @@ pub(super) fn render(settings: &SettingsState, handler: &OnAction, cx: &App) -> 
         )
         .when(login_startup::is_supported(), |content| {
             let handler = Rc::clone(handler);
+            let label = if cfg!(target_os = "linux") {
+                "Iniciar com o Linux"
+            } else {
+                "Iniciar com o macOS"
+            };
             let description = match settings.login_startup_status {
                 None => "Não foi possível ler a configuração de início de sessão.",
                 _ if settings.login_startup_error => "Não foi possível salvar. Tente novamente.",
                 Some(LoginStatus::RequiresApproval) => {
                     "Autorize em Ajustes do Sistema › Geral › Itens de Início."
                 }
+                _ if cfg!(target_os = "linux") => {
+                    "Abra o Órbita ao iniciar a sessão. Esta opção é aplicada imediatamente."
+                }
                 _ => "Abra o Órbita ao entrar no macOS. Esta opção é aplicada imediatamente.",
             };
             content.child(panel().child(preference(
-                "Iniciar com o macOS",
+                label,
                 description,
                 switch(
                     "settings-startup",
-                    "Iniciar com o macOS",
+                    label,
                     matches!(
                         settings.login_startup_status,
                         Some(LoginStatus::Enabled | LoginStatus::RequiresApproval)

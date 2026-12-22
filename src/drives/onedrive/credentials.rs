@@ -1,8 +1,8 @@
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", target_os = "linux"))]
 use keyring::{Entry, Error};
 use serde::{Deserialize, Serialize};
 
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", target_os = "linux"))]
 use super::microsoft;
 
 const STORAGE_ERROR: &str = "Não foi possível acessar o cofre de credenciais do sistema. Verifique se ele está desbloqueado e tente novamente.";
@@ -16,16 +16,13 @@ pub(super) struct Credential {
     pub drive_id: Option<String>,
 }
 
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", target_os = "linux"))]
 fn entry() -> Result<Entry, String> {
-    if !cfg!(any(target_os = "macos", target_os = "windows")) {
-        return Err("A persistência de conexão está disponível no macOS e Windows.".into());
-    }
     Entry::new("com.pedroaba.orbita.onedrive", &microsoft::client_id()?)
         .map_err(|_| STORAGE_ERROR.into())
 }
 
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", target_os = "linux"))]
 pub(super) async fn load() -> Result<Option<Credential>, String> {
     tokio::task::spawn_blocking(|| match entry()?.get_secret() {
         Ok(value) => serde_json::from_slice::<Credential>(&value)
@@ -40,7 +37,7 @@ pub(super) async fn load() -> Result<Option<Credential>, String> {
     .map_err(|_| STORAGE_ERROR)?
 }
 
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", target_os = "linux"))]
 pub(super) async fn save(credential: Credential) -> Result<(), String> {
     tokio::task::spawn_blocking(move || {
         let value = serde_json::to_vec(&credential).map_err(|_| STORAGE_ERROR)?;
@@ -52,7 +49,7 @@ pub(super) async fn save(credential: Credential) -> Result<(), String> {
     .map_err(|_| STORAGE_ERROR)?
 }
 
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", target_os = "linux"))]
 pub(super) async fn remove() -> Result<(), String> {
     tokio::task::spawn_blocking(|| match entry()?.delete_credential() {
         Ok(()) | Err(Error::NoEntry) => Ok(()),
@@ -62,15 +59,15 @@ pub(super) async fn remove() -> Result<(), String> {
     .map_err(|_| STORAGE_ERROR)?
 }
 
-#[cfg(not(target_os = "macos"))]
+#[cfg(not(any(target_os = "macos", target_os = "linux")))]
 pub(super) async fn load() -> Result<Option<Credential>, String> {
     Err(STORAGE_ERROR.into())
 }
-#[cfg(not(target_os = "macos"))]
+#[cfg(not(any(target_os = "macos", target_os = "linux")))]
 pub(super) async fn save(_: Credential) -> Result<(), String> {
     Err(STORAGE_ERROR.into())
 }
-#[cfg(not(target_os = "macos"))]
+#[cfg(not(any(target_os = "macos", target_os = "linux")))]
 pub(super) async fn remove() -> Result<(), String> {
     Err(STORAGE_ERROR.into())
 }
